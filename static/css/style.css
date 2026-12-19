@@ -1,163 +1,290 @@
 /* Gaya khusus SIP-CBP KPP.
-   Tema warna: biru teknik (#1a4f8a), hitam, putih, dan abu-abu.
+   Tema warna: hijau organisasi (#1b6b2c), merah aksen (#c0392b), emas (#f1c40f).
    Ditumpangkan di atas Bootstrap 5 yang dimuat lewat CDN di base.html. */
 
 :root {
-    --sip-biru: #1a4f8a;      /* warna utama */
-    --sip-biru-tua: #12365f;  /* variasi gelap untuk sidebar/navbar */
+    --sip-biru: #1a4f8a;        /* warna aksen biru (tombol, link) */
+    --sip-biru-tua: #12365f;    /* hover tombol biru */
+    --sip-hijau: #1b6b2c;       /* warna utama sidebar (warna CBP/KPP) */
+    --sip-hijau-tua: #144f20;   /* header sidebar lebih gelap */
     --sip-hitam: #111418;
     --sip-putih: #ffffff;
     --sip-abu: #6c757d;
     --sip-abu-muda: #f1f3f6;
+    --sidebar-lebar: 256px;
 }
 
+/* ============================================================
+   DASAR
+   ============================================================ */
 body {
     background-color: var(--sip-abu-muda);
     color: var(--sip-hitam);
     font-size: 0.95rem;
 }
 
-/* ===== Sidebar navigasi ===== */
+/* ============================================================
+   SIDEBAR NAVIGASI
+   ============================================================ */
 .sidebar {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
-    width: 240px;
-    background-color: var(--sip-biru-tua);
+    width: var(--sidebar-lebar);
+    background-color: var(--sip-hijau);
     color: var(--sip-putih);
     display: flex;
     flex-direction: column;
     z-index: 1040;
-    transition: transform 0.2s ease;
+    transition: transform 0.25s ease;
+    overflow: hidden;
 }
 
+/* --- Brand area: kedua logo + nama aplikasi --- */
 .sidebar-brand {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 1rem;
-    background-color: var(--sip-biru);
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    background-color: var(--sip-hijau-tua);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
 }
 
-.sidebar-brand img {
-    background-color: var(--sip-putih);
+/* Wrapper dua logo berdampingan dengan rasio asli terjaga */
+.sidebar-logos {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.sidebar-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;   /* pertahankan rasio & warna asli */
+    background: var(--sip-putih);
     border-radius: 6px;
+    padding: 2px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+
+.sidebar-brand-teks {
+    min-width: 0;
 }
 
 .brand-title {
-    font-weight: 700;
+    font-weight: 800;
     font-size: 1rem;
-    line-height: 1.1;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
 }
 
 .brand-subtitle {
-    font-size: 0.75rem;
-    color: #c9d4e2;
+    font-size: 0.72rem;
+    color: #b8e0bc;
+    white-space: nowrap;
 }
 
+/* --- Menu navigasi --- */
 .sidebar-nav {
-    padding: 0.75rem 0.5rem;
+    padding: 0.6rem 0.5rem;
     overflow-y: auto;
+    flex: 1;
 }
 
 .sidebar-section {
-    margin: 0.75rem 0.5rem 0.25rem;
-    font-size: 0.7rem;
+    margin: 0.9rem 0.6rem 0.3rem;
+    font-size: 0.68rem;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #9db1c7;
+    letter-spacing: 0.1em;
+    color: #8dc895;
+    font-weight: 600;
 }
 
 .nav-link-sidebar {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
     padding: 0.55rem 0.75rem;
-    margin-bottom: 0.15rem;
-    color: #e6ecf3;
+    margin-bottom: 0.1rem;
+    color: #d4eed7;
     text-decoration: none;
-    border-radius: 0.35rem;
-    font-size: 0.925rem;
+    border-radius: 0.4rem;
+    font-size: 0.9rem;
+    transition: background 0.15s, color 0.15s;
+}
+
+.nav-link-sidebar .nav-ikon {
+    font-size: 1rem;
+    line-height: 1;
+    flex-shrink: 0;
+    opacity: 0.85;
 }
 
 .nav-link-sidebar:hover,
 .nav-link-sidebar:focus {
-    background-color: var(--sip-biru);
+    background-color: rgba(255,255,255,0.14);
     color: var(--sip-putih);
+    outline: none;
 }
 
-/* Lapisan gelap di belakang sidebar saat terbuka pada layar kecil. */
+/* Tautan menu yang sedang aktif */
+.nav-link-sidebar.aktif {
+    background-color: rgba(255,255,255,0.22);
+    color: var(--sip-putih);
+    font-weight: 600;
+}
+
+/* --- Footer sidebar: nama & peran pengguna --- */
+.sidebar-footer {
+    padding: 0.65rem 1rem;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    background-color: var(--sip-hijau-tua);
+    flex-shrink: 0;
+}
+
+.sidebar-footer-nama {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--sip-putih);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-footer-peran {
+    font-size: 0.7rem;
+    color: #8dc895;
+}
+
+/* Lapisan gelap di belakang sidebar saat laci terbuka di HP. */
 .sidebar-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.45);
+    background-color: rgba(0, 0, 0, 0.5);
     z-index: 1035;
 }
 
-/* ===== Navbar atas ===== */
+/* ============================================================
+   NAVBAR ATAS
+   ============================================================ */
 .content-wrapper {
-    margin-left: 240px;
+    margin-left: var(--sidebar-lebar);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
 .top-navbar {
-    background-color: var(--sip-biru);
+    background-color: var(--sip-hijau-tua);
     color: var(--sip-putih);
-    padding: 0.6rem 1rem;
+    padding: 0.55rem 1rem;
     display: flex;
     align-items: center;
     gap: 0.75rem;
     position: sticky;
     top: 0;
     z-index: 1020;
+    border-bottom: 2px solid rgba(255,255,255,0.08);
+}
+
+/* Tombol hamburger tiga garis (HP) */
+.btn-toggle-sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 34px;
+    height: 34px;
+    padding: 5px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.btn-toggle-sidebar span {
+    display: block;
+    height: 2px;
+    background-color: var(--sip-putih);
+    border-radius: 2px;
+}
+
+/* Logo + nama kecil di navbar HP */
+.navbar-brand-mobile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.navbar-logo-kecil {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    background: var(--sip-putih);
+    border-radius: 4px;
+    padding: 1px;
+}
+
+.navbar-nama-mobile {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--sip-putih);
 }
 
 .navbar-app-name {
-    font-size: 0.85rem;
-    color: #dbe4ef;
+    font-size: 0.82rem;
+    color: #b8e0bc;
 }
 
 .user-name {
-    font-size: 0.875rem;
+    font-size: 0.85rem;
+    color: var(--sip-putih);
 }
 
 .user-role {
-    color: #c9d4e2;
+    color: #8dc895;
 }
 
 .btn-logout {
-    background-color: var(--sip-hitam);
+    background-color: rgba(255,255,255,0.1);
     color: var(--sip-putih);
-    border: 1px solid var(--sip-putih);
+    border: 1px solid rgba(255,255,255,0.3);
+    font-size: 0.8rem;
 }
 
 .btn-logout:hover {
-    background-color: #2a2f36;
+    background-color: rgba(255,255,255,0.22);
     color: var(--sip-putih);
+    border-color: rgba(255,255,255,0.5);
 }
 
-/* ===== Judul halaman dan kartu ===== */
+/* ============================================================
+   KARTU, TABEL, DAN KOMPONEN UMUM
+   ============================================================ */
 .page-title {
-    color: var(--sip-biru);
+    color: var(--sip-hijau);
     font-weight: 700;
 }
 
 .stat-card {
     border: none;
-    border-left: 4px solid var(--sip-biru);
+    border-left: 4px solid var(--sip-hijau);
     border-radius: 0.5rem;
     background-color: var(--sip-putih);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 
-/* Varian warna kartu statistik: biru, hijau, cyan, dan merah. */
-.stat-card.stat-biru { border-left-color: #1a4f8a; }
+.stat-card.stat-biru  { border-left-color: #1a4f8a; }
 .stat-card.stat-hijau { border-left-color: #198754; }
-.stat-card.stat-cyan { border-left-color: #0dcaf0; }
+.stat-card.stat-cyan  { border-left-color: #0dcaf0; }
 .stat-card.stat-merah { border-left-color: #dc3545; }
 
-/* Ikon statistik: lingkaran berwarna sesuai jenis kartu. */
 .stat-icon {
     display: inline-flex;
     align-items: center;
@@ -169,13 +296,13 @@ body {
     flex-shrink: 0;
 }
 
-.stat-icon-biru { background-color: #e7eff8; }
+.stat-icon-biru  { background-color: #e7eff8; }
 .stat-icon-hijau { background-color: #e6f4ec; }
-.stat-icon-cyan { background-color: #e3f8fd; }
+.stat-icon-cyan  { background-color: #e3f8fd; }
 .stat-icon-merah { background-color: #fbe9eb; }
 
 .stat-card .stat-label {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--sip-abu);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -191,18 +318,20 @@ body {
     border: 1px solid #dde2e9;
     border-radius: 0.5rem;
     background-color: var(--sip-putih);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .card-header-sip {
     background-color: var(--sip-abu-muda);
     font-weight: 600;
-    color: var(--sip-biru-tua);
+    color: var(--sip-hijau);
+    border-bottom: 1px solid #dde2e9;
 }
 
 .table-compact th {
     background-color: var(--sip-abu-muda);
-    color: var(--sip-biru-tua);
-    font-size: 0.8rem;
+    color: var(--sip-hijau);
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
@@ -212,28 +341,9 @@ body {
     font-size: 0.9rem;
 }
 
-/* ===== Halaman login ===== */
-/* Latar gradient biru gelap agar tampilan login tidak datar. */
-.login-body {
-    background: linear-gradient(160deg, #12365f 0%, #1a4f8a 55%, #0e2440 100%);
-    min-height: 100vh;
-}
-
-.login-card {
-    border: none;
-    border-top: 4px solid var(--sip-biru);
-    border-radius: 0.5rem;
-}
-
-.login-logos img + img {
-    margin-left: 0.5rem;
-}
-
-.login-title {
-    color: var(--sip-biru);
-}
-
-/* Tombol utama mengikuti warna biru teknik. */
+/* ============================================================
+   TOMBOL
+   ============================================================ */
 .btn-primary {
     --bs-btn-bg: var(--sip-biru);
     --bs-btn-border-color: var(--sip-biru);
@@ -251,11 +361,196 @@ body {
 }
 
 .alert-sm-compact {
-    padding: 0.5rem 0.75rem;
+    padding: 0.45rem 0.75rem;
     font-size: 0.875rem;
 }
 
-/* ===== Responsif: sidebar menutup dan menjadi laci di layar kecil ===== */
+/* ============================================================
+   HALAMAN LOGIN
+   ============================================================ */
+.login-body {
+    background: linear-gradient(145deg, #0d3b18 0%, #1b6b2c 50%, #0a2a10 100%);
+    min-height: 100vh;
+}
+
+.login-card {
+    border: none;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+/* Strip hijau di bagian atas kartu login */
+.login-card .card-body {
+    border-top: 4px solid var(--sip-hijau);
+}
+
+/* Dua logo berdampingan di halaman login */
+.login-logo-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background-color: var(--sip-abu-muda);
+    border-radius: 0.5rem;
+}
+
+.login-logo-img {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;   /* rasio asli tetap terjaga */
+}
+
+.login-nama-app {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--sip-hijau);
+    text-align: center;
+    margin-bottom: 0.25rem;
+}
+
+.login-keterangan {
+    text-align: center;
+    color: var(--sip-abu);
+    font-size: 0.85rem;
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+}
+
+/* ============================================================
+   QR CODE DAN ID CARD
+   ============================================================ */
+.qr-image {
+    width: 220px;
+    height: 220px;
+    image-rendering: pixelated;
+}
+
+.id-card {
+    width: 340px;
+    border: 1px solid #dde2e9;
+    border-radius: 0.75rem;
+    background-color: var(--sip-putih);
+    overflow: hidden;
+    margin: 0 auto;
+    box-shadow: 0 4px 14px rgba(18, 54, 95, 0.18);
+}
+
+.id-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background-color: var(--sip-hijau);
+    padding: 0.5rem 0.75rem;
+    color: var(--sip-putih);
+}
+
+.id-card-header img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    background-color: var(--sip-putih);
+    border-radius: 4px;
+    padding: 2px;
+}
+
+.id-card-org-utama {
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.1;
+}
+
+.id-card-org-sub {
+    font-size: 0.7rem;
+    color: #b8e0bc;
+}
+
+.id-card-body {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+}
+
+.id-card-qr {
+    width: 110px;
+    height: 110px;
+    flex-shrink: 0;
+}
+
+.id-card-label {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sip-abu);
+}
+
+.id-card-nama {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--sip-hijau);
+}
+
+.id-card-baris {
+    font-size: 0.8rem;
+    color: var(--sip-hitam);
+}
+
+.id-card-footer {
+    background-color: var(--sip-abu-muda);
+    font-size: 0.65rem;
+    color: var(--sip-abu);
+    text-align: center;
+    padding: 0.3rem 0.5rem;
+}
+
+/* ============================================================
+   DAFTAR DETAIL PROFIL
+   ============================================================ */
+.detail-list dt {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--sip-abu);
+}
+
+.detail-list dd {
+    font-size: 0.9rem;
+    color: var(--sip-hitam);
+}
+
+/* ============================================================
+   CETAK ID CARD
+   ============================================================ */
+@media print {
+    body { background: var(--sip-putih); }
+
+    .sidebar,
+    .sidebar-backdrop,
+    .top-navbar,
+    .no-print,
+    .alert {
+        display: none !important;
+    }
+
+    .content-wrapper { margin-left: 0; }
+    main.container-fluid { padding: 0 !important; }
+
+    .id-card {
+        width: 85.6mm;
+        box-shadow: none;
+        border: 1px solid #999;
+        page-break-inside: avoid;
+    }
+
+    .id-card-qr { width: 26mm; height: 26mm; }
+}
+
+/* ============================================================
+   RESPONSIF: sidebar menjadi laci geser di HP
+   ============================================================ */
 @media (max-width: 991.98px) {
     .sidebar {
         transform: translateX(-100%);
@@ -271,9 +566,5 @@ body {
 
     .content-wrapper {
         margin-left: 0;
-    }
-
-    .navbar-app-name {
-        display: none; /* ruang navbar dipakai tombol menu dan nama user */
     }
 }

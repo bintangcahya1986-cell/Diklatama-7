@@ -1,15 +1,140 @@
-{# Halaman laporan: kerangka tahap struktur, ekspor Excel diisi tahap laporan. #}
+{# Halaman laporan: rekap kegiatan/materi/peserta dan empat pilihan ekspor Excel. #}
 {% extends "base.html" %}
 
 {% block title %}Laporan{% endblock %}
 
 {% block content %}
-<h1 class="h4 mb-4 page-title">Laporan Presensi</h1>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h4 mb-0 page-title">Laporan Presensi</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-success btn-sm" href="{{ url_for('laporan.ekspor_semua') }}">Download Excel: Seluruh Kegiatan</a>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('laporan.ekspor_rekap') }}">Rekap Peserta (lama)</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4">
+        <div class="card stat-card stat-cyan">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon stat-icon-cyan">&#9989;</div>
+                <div>
+                    <div class="stat-label">Total Kehadiran</div>
+                    <div class="stat-value">{{ total_hadir }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card stat-card stat-biru">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon stat-icon-biru">&#128101;</div>
+                <div>
+                    <div class="stat-label">Peserta Terdata</div>
+                    <div class="stat-value">{{ daftar_anggota|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header card-header-sip">Ekspor Berdasarkan Rentang Tanggal</div>
+    <div class="card-body">
+        <form method="get" action="{{ url_for('laporan.ekspor_rentang') }}"
+              class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="dari">Dari tanggal</label>
+                <input class="form-control" type="date" id="dari" name="dari" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="sampai">Sampai tanggal</label>
+                <input class="form-control" type="date" id="sampai" name="sampai" required>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-success" type="submit">Download Excel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% for item in daftar_kegiatan %}
+{% set k = item.kegiatan %}
+<div class="card mb-3">
+    <div class="card-header card-header-sip d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span>{{ k.nama_kegiatan }} &mdash; {{ k.tanggal_kegiatan }} ({{ k.status|capitalize }})</span>
+        <div class="d-flex gap-2">
+            <a class="btn btn-success btn-sm"
+               href="{{ url_for('laporan.ekspor_kegiatan', kegiatan_id=k.id) }}">Download Excel Kegiatan</a>
+            <a class="btn btn-outline-secondary btn-sm"
+               href="{{ url_for('materi.daftar', kegiatan_id=k.id) }}">Kelola Materi</a>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-compact mb-0">
+            <thead>
+                <tr>
+                    <th>Nama Materi</th>
+                    <th>Pemateri</th>
+                    <th>Tanggal</th>
+                    <th>Jam</th>
+                    <th class="text-end">Ekspor per Materi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in item.daftar_materi %}
+                <tr>
+                    <td>{{ m.nama_materi }}</td>
+                    <td>{{ m.nama_pemateri or '-' }}</td>
+                    <td>{{ m.tanggal_materi or k.tanggal_kegiatan }}</td>
+                    <td>{{ (m.jam_mulai or '-') }} - {{ (m.jam_selesai or '-') }}</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-success btn-sm"
+                           href="{{ url_for('laporan.ekspor_materi', materi_id=m.id) }}">Download Excel</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-secondary py-3">Belum ada materi pada kegiatan ini.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-secondary">Belum ada kegiatan terdata.</div>
+</div>
+{% endfor %}
 
 <div class="card">
-    <div class="card-body text-secondary">
-        Fitur ini akan segera tersedia: pilihan ekspor Excel per kegiatan, riwayat anggota,
-        rekap bulanan, dan rekap tahunan (diimplementasikan pada tahap laporan).
+    <div class="card-header card-header-sip">Rekap Kehadiran Peserta</div>
+    <div class="table-responsive">
+        <table class="table table-hover table-compact mb-0">
+            <thead>
+                <tr>
+                    <th>ID Peserta</th>
+                    <th>Nama Peserta</th>
+                    <th>Status</th>
+                    <th>Jumlah Kehadiran</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in daftar_anggota %}
+                <tr>
+                    <td>{{ item.nomor_identitas }}</td>
+                    <td>{{ item.nama_lengkap }}</td>
+                    <td>{{ item.status_keanggotaan }}</td>
+                    <td>{{ hitung_kehadiran(item.id) }}</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-primary btn-sm"
+                           href="{{ url_for('laporan.ekspor_anggota', anggota_id=item.id) }}">Riwayat Excel</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-secondary py-3">Belum ada peserta terdata.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 {% endblock %}

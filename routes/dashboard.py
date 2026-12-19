@@ -1,7 +1,7 @@
 """Blueprint dashboard: ringkasan statistik dan aktivitas terbaru."""
 from flask import Blueprint, redirect, render_template, url_for
 
-from models import aktivitas, anggota, kegiatan, presensi
+from models import aktivitas, anggota, kegiatan, materi, presensi
 from utils.auth import login_required
 
 bp = Blueprint("dashboard", __name__)
@@ -22,10 +22,10 @@ def index():
     total_kegiatan = len(kegiatan.get_all_kegiatan())
     total_kehadiran = presensi.get_total_kehadiran()
 
-    # Ketidakhadiran = kehadiran yang diharapkan pada kegiatan terlaksana
-    # (anggota aktif x kegiatan terlaksana) dikurangi kehadiran nyata.
+    # Ketidakhadiran = sesi materi terlaksana x peserta aktif dikurangi
+    # jumlah kehadiran nyata yang tercatat per materi.
     kehadiran_diharapkan = (anggota.get_jumlah_anggota_aktif()
-                             * kegiatan.get_jumlah_kegiatan_terlaksana())
+                             * materi.get_jumlah_materi_terlaksana())
     total_ketidakhadiran = max(0, kehadiran_diharapkan - total_kehadiran)
 
     aktivitas_terbaru = aktivitas.get_recent_aktivitas(5)

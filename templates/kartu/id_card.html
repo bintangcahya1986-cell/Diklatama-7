@@ -1,15 +1,37 @@
-{# Halaman cetak ID Card: kerangka tahap struktur, kartu cetak diisi tahap QR. #}
+{# Pratinjau ID Card anggota siap cetak; gaya cetak di style.css. #}
 {% extends "base.html" %}
 
 {% block title %}Cetak ID Card{% endblock %}
 
 {% block content %}
-<h1 class="h4 mb-4 page-title">Cetak ID Card</h1>
-
-<div class="card">
-    <div class="card-body text-secondary">
-        Fitur ini akan segera tersedia: pratinjau ID Card profesional (anggota id {{ anggota_id }})
-        dengan logo CBP-KPP DKAC Sugio dan QR Code, siap dicetak.
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <h1 class="h4 mb-0 page-title">Cetak ID Card &mdash; {{ anggota.nomor_identitas }}</h1>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary btn-sm" type="button" onclick="window.print()">Cetak</button>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anggota.detail', anggota_id=anggota.id) }}">Kembali</a>
     </div>
+</div>
+
+<div class="id-card" id="idCard">
+    <div class="id-card-header">
+        <img src="{{ url_for('static', filename='img/logo_cbp.png') }}" alt="Logo CBP">
+        <div class="id-card-org">
+            <div class="id-card-org-utama">CBP-KPP</div>
+            <div class="id-card-org-sub">DKAC Sugio</div>
+        </div>
+        <img src="{{ url_for('static', filename='img/logo_kpp.png') }}" alt="Logo KPP">
+    </div>
+    <div class="id-card-body">
+        <img class="id-card-qr" alt="QR Code {{ anggota.nomor_identitas }}"
+             src="{{ url_for('kartu.qr_png', anggota_id=anggota.id) }}">
+        <div class="id-card-info">
+            <div class="id-card-label">KARTU ANGGOTA</div>
+            <div class="id-card-nama">{{ anggota.nama_lengkap }}</div>
+            <div class="id-card-baris">{{ anggota.nomor_identitas }}</div>
+            <div class="id-card-baris">{{ anggota.jabatan or 'Anggota' }}</div>
+            <div class="id-card-baris">{{ anggota.asal_ranting or 'CBP-KPP DKAC Sugio' }}</div>
+        </div>
+    </div>
+    <div class="id-card-footer">Kartu ini berlaku selama status keanggotaan aktif.</div>
 </div>
 {% endblock %}

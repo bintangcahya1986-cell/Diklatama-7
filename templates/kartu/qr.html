@@ -1,15 +1,46 @@
-{# Halaman QR Code anggota: kerangka tahap struktur, gambar QR diisi tahap QR. #}
+{# Halaman QR Code anggota: gambar token aktif, unduh, terbitkan ulang. #}
 {% extends "base.html" %}
 
 {% block title %}QR Code Anggota{% endblock %}
 
 {% block content %}
-<h1 class="h4 mb-4 page-title">QR Code Anggota</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0 page-title">QR Code &mdash; {{ anggota.nomor_identitas }}</h1>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anggota.detail', anggota_id=anggota.id) }}">Kembali ke Detail</a>
+</div>
 
-<div class="card">
-    <div class="card-body text-secondary">
-        Fitur ini akan segera tersedia: tampilan QR Code anggota (anggota id {{ anggota_id }})
-        dengan tombol unduh QR dan penerbitan ulang token bila kartu hilang.
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="card text-center">
+            <div class="card-header card-header-sip">{{ anggota.nama_lengkap }}</div>
+            <div class="card-body">
+                <img class="qr-image" alt="QR Code {{ anggota.nomor_identitas }}"
+                     src="{{ url_for('kartu.qr_png', anggota_id=anggota.id) }}">
+                <div class="text-secondary small mt-2">Token aktif: {{ token.token[:8] }}&hellip;</div>
+                <div class="d-flex justify-content-center gap-2 mt-3">
+                    <a class="btn btn-outline-primary btn-sm"
+                       href="{{ url_for('kartu.qr_png', anggota_id=anggota.id) }}" download>Unduh QR</a>
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('kartu.id_card', anggota_id=anggota.id) }}">Cetak ID Card</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header card-header-sip">Penerbitan Ulang Token</div>
+            <div class="card-body">
+                <p class="mb-3">
+                    Gunakan penerbitan ulang bila ID Card anggota hilang atau diketahui
+                    tersebar. Token lama langsung dinonaktifkan sehingga tidak bisa
+                    dipakai memindai presensi, dan token baru diterbitkan untuk kartu
+                    pengganti.
+                </p>
+                <form method="post" action="{{ url_for('kartu.terbitkan_ulang', anggota_id=anggota.id) }}"
+                      onsubmit="return confirm('Terbitkan token baru untuk anggota ini? Kartu lama tidak akan berlaku.');">
+                    <button class="btn btn-warning" type="submit">Terbitkan Token Baru</button>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -58,18 +58,38 @@ CREATE TABLE IF NOT EXISTS kegiatan (
     dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Presensi anggota pada kegiatan; satu anggota hanya satu baris per kegiatan.
+-- Sesi materi di dalam satu kegiatan; satu kegiatan punya banyak materi.
+CREATE TABLE IF NOT EXISTS materi (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kegiatan_id INTEGER NOT NULL,
+    nama_materi TEXT NOT NULL,
+    nama_pemateri TEXT,
+    tanggal_materi DATE,
+    jam_mulai TEXT,
+    jam_selesai TEXT,
+    keterangan TEXT,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (kegiatan_id) REFERENCES kegiatan(id) ON DELETE CASCADE
+);
+
+-- Presensi peserta per materi; satu peserta boleh hadir di banyak materi.
+-- materi_id NULL menandakan presensi tingkat kegiatan (baris lama pra-migrasi).
+-- Keunikan baris dijaga lewat indeks unik presensi_unik di database/db.py
+-- (SQLite tidak mendukung UNIQUE dengan COALESCE langsung pada definisi tabel).
 CREATE TABLE IF NOT EXISTS presensi (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     kegiatan_id INTEGER NOT NULL,
+    materi_id INTEGER,
     anggota_id INTEGER NOT NULL,
     waktu_presensi TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     metode TEXT NOT NULL DEFAULT 'qr' CHECK (metode IN ('qr', 'manual')),
+    status_kehadiran TEXT NOT NULL DEFAULT 'hadir'
+        CHECK (status_kehadiran IN ('hadir', 'izin', 'sakit', 'tidak hadir')),
     dicatat_oleh INTEGER,
     FOREIGN KEY (kegiatan_id) REFERENCES kegiatan(id) ON DELETE CASCADE,
+    FOREIGN KEY (materi_id) REFERENCES materi(id) ON DELETE CASCADE,
     FOREIGN KEY (anggota_id) REFERENCES anggota(id) ON DELETE CASCADE,
-    FOREIGN KEY (dicatat_oleh) REFERENCES users(id),
-    UNIQUE (kegiatan_id, anggota_id)
+    FOREIGN KEY (dicatat_oleh) REFERENCES users(id)
 );
 
 -- Jejak aktivitas pengguna untuk kebutuhan audit dan dashboard.

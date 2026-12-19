@@ -7,7 +7,9 @@ mendaftarkan seluruh blueprint, menyiapkan database, dan mengisi data awal.
 from config import Config
 from database.db import init_app, init_db
 from database.seed import seed_data
-from routes import admin, anggota, auth, dashboard, kartu, kegiatan, laporan, presensi
+from flask import render_template
+from routes import (admin, anggota, auth, dashboard, kartu, kegiatan,
+                    laporan, materi, presensi)
 
 
 def create_app():
@@ -25,8 +27,14 @@ def create_app():
 
     # Daftarkan seluruh blueprint agar aplikasi jalan tanpa error sejak tahap awal.
     for blueprint in (auth.bp, dashboard.bp, anggota.bp, kartu.bp,
-                     kegiatan.bp, presensi.bp, laporan.bp, admin.bp):
+                     kegiatan.bp, materi.bp, presensi.bp, laporan.bp, admin.bp):
         app.register_blueprint(blueprint)
+
+    # Halaman offline PWA: disajikan service worker saat jaringan tidak tersedia.
+    @app.route("/offline")
+    def offline():
+        """Menampilkan pemberitahuan mode offline untuk PWA."""
+        return render_template("offline.html")
 
     return app
 

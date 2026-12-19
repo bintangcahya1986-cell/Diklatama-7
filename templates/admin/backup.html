@@ -1,15 +1,49 @@
-{# Halaman backup database (khusus admin): kerangka tahap struktur. #}
+{# Halaman backup database (khusus admin): buat salinan dan unduh berkas. #}
 {% extends "base.html" %}
 
 {% block title %}Backup Database{% endblock %}
 
 {% block content %}
-<h1 class="h4 mb-4 page-title">Backup Database</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0 page-title">Backup Database</h1>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.users') }}">Halaman Kelola User</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <p class="mb-0 text-secondary">
+            Backup menyalin berkas SQLite utama ke folder <code>backups/</code> dengan
+            nama berformat tanggal-waktu. Lakukan secara berkala sebelum kegiatan besar.
+        </p>
+        <form method="post" action="{{ url_for('admin.backup_buat') }}">
+            <button class="btn btn-primary" type="submit">Buat Backup Sekarang</button>
+        </form>
+    </div>
+</div>
 
 <div class="card">
-    <div class="card-body text-secondary">
-        Fitur ini akan segera tersedia: tombol unduh salinan database SQLite ke folder
-        backups/ beserta daftar salinan backup yang pernah dibuat.
+    <div class="card-header card-header-sip">Riwayat Backup</div>
+    <div class="table-responsive">
+        <table class="table table-hover table-compact mb-0">
+            <thead>
+                <tr><th>Nama Berkas</th><th>Waktu Dibuat</th><th>Ukuran</th><th class="text-end">Aksi</th></tr>
+            </thead>
+            <tbody>
+                {% for item in daftar_backup %}
+                <tr>
+                    <td>{{ item.nama }}</td>
+                    <td>{{ item.waktu.strftime('%d-%m-%Y %H:%M') }}</td>
+                    <td>{{ item.ukuran_kb }} KB</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-primary btn-sm"
+                           href="{{ url_for('admin.backup_unduh', nama=item.nama) }}">Unduh</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-center text-secondary py-3">Belum ada backup yang dibuat.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 {% endblock %}

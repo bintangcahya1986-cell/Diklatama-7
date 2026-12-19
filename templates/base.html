@@ -8,60 +8,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a4f8a">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icons/icon-192.png') }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>{% block title %}SIP-CBP KPP{% endblock %} | SIP-CBP KPP</title>
-    <!-- Bootstrap 5 via CDN agar tidak perlu instalasi aset tambahan. -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <!-- Sidebar navigasi: logo CBP dan KPP di atas, menu utama, menu admin di bawah. -->
+    <!-- ===== Sidebar navigasi ===== -->
     <aside class="sidebar" id="sidebar">
+
+        <!-- Brand: kedua logo asli berdampingan + nama aplikasi -->
         <div class="sidebar-brand">
-            <img src="{{ url_for('static', filename='img/logo_cbp.png') }}" alt="Logo CBP" width="40" height="40">
-            <img src="{{ url_for('static', filename='img/logo_kpp.png') }}" alt="Logo KPP" width="40" height="40">
-            <div>
+            <div class="sidebar-logos">
+                <img src="{{ url_for('static', filename='img/logo_cbp.png') }}"
+                     alt="Logo CBP" class="sidebar-logo">
+                <img src="{{ url_for('static', filename='img/logo_kpp.png') }}"
+                     alt="Logo KPP" class="sidebar-logo">
+            </div>
+            <div class="sidebar-brand-teks">
                 <div class="brand-title">SIP-CBP KPP</div>
-                <div class="brand-subtitle">CBP-KPP DKAC Sugio</div>
+                <div class="brand-subtitle">DKAC Sugio</div>
             </div>
         </div>
-        <nav class="sidebar-nav">
-            <a class="nav-link-sidebar" href="{{ url_for('dashboard.index') }}">Dashboard</a>
-            <a class="nav-link-sidebar" href="{{ url_for('anggota.list_anggota') }}">Anggota</a>
-            <a class="nav-link-sidebar" href="{{ url_for('kegiatan.list_kegiatan') }}">Kegiatan</a>
-            <a class="nav-link-sidebar" href="{{ url_for('presensi.scan') }}">Presensi</a>
-            <a class="nav-link-sidebar" href="{{ url_for('laporan.index') }}">Laporan</a>
+
+        <nav class="sidebar-nav" aria-label="Menu utama">
+            <a class="nav-link-sidebar {% if request.endpoint == 'dashboard.index' %}aktif{% endif %}"
+               href="{{ url_for('dashboard.index') }}">
+                <span class="nav-ikon">&#9741;</span> Dashboard
+            </a>
+            <a class="nav-link-sidebar {% if request.blueprint == 'anggota' %}aktif{% endif %}"
+               href="{{ url_for('anggota.list_anggota') }}">
+                <span class="nav-ikon">&#128101;</span> Anggota
+            </a>
+            <a class="nav-link-sidebar {% if request.blueprint == 'kegiatan' or request.blueprint == 'materi' %}aktif{% endif %}"
+               href="{{ url_for('kegiatan.list_kegiatan') }}">
+                <span class="nav-ikon">&#128197;</span> Kegiatan
+            </a>
+            <a class="nav-link-sidebar {% if request.blueprint == 'presensi' %}aktif{% endif %}"
+               href="{{ url_for('presensi.scan') }}">
+                <span class="nav-ikon">&#128247;</span> Presensi
+            </a>
+            <a class="nav-link-sidebar {% if request.blueprint == 'laporan' %}aktif{% endif %}"
+               href="{{ url_for('laporan.index') }}">
+                <span class="nav-ikon">&#128202;</span> Laporan
+            </a>
             {% if session.get('peran') == 'admin' %}
             <div class="sidebar-section">Administrasi</div>
-            <a class="nav-link-sidebar" href="{{ url_for('admin.users') }}">Kelola User</a>
-            <a class="nav-link-sidebar" href="{{ url_for('admin.backup') }}">Backup</a>
+            <a class="nav-link-sidebar {% if request.endpoint == 'admin.users' or request.endpoint == 'admin.users_edit' %}aktif{% endif %}"
+               href="{{ url_for('admin.users') }}">
+                <span class="nav-ikon">&#128100;</span> Kelola User
+            </a>
+            <a class="nav-link-sidebar {% if request.endpoint == 'admin.backup' %}aktif{% endif %}"
+               href="{{ url_for('admin.backup') }}">
+                <span class="nav-ikon">&#128190;</span> Backup
+            </a>
             {% endif %}
         </nav>
+
+        <!-- Footer sidebar: identitas pengguna yang sedang login -->
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-nama">{{ session.get('nama_lengkap', 'Pengguna') }}</div>
+            <div class="sidebar-footer-peran">{{ session.get('peran', '') | capitalize }}</div>
+        </div>
     </aside>
 
     <!-- Lapisan gelap saat sidebar terbuka pada layar kecil (HP). -->
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
     <div class="content-wrapper">
-        <!-- Navbar atas: tombol toggle sidebar (HP), identitas user, tombol logout. -->
-        <nav class="navbar top-navbar">
-            <button class="btn btn-outline-light btn-sm d-lg-none" id="sidebarToggle" type="button"
-                    aria-label="Buka menu navigasi">&#9776;</button>
-            <span class="navbar-app-name">Sistem Informasi Presensi dan Administrasi CBP-KPP</span>
+        <!-- Navbar atas: tombol toggle sidebar (HP), nama aplikasi, dan tombol logout. -->
+        <nav class="top-navbar" role="navigation" aria-label="Navigasi atas">
+            <button class="btn-toggle-sidebar d-lg-none" id="sidebarToggle" type="button"
+                    aria-label="Buka menu navigasi">
+                <span></span><span></span><span></span>
+            </button>
+
+            <!-- Logo kecil di navbar atas (muncul di HP saat sidebar tertutup) -->
+            <div class="navbar-brand-mobile d-lg-none">
+                <img src="{{ url_for('static', filename='img/logo_cbp.png') }}"
+                     alt="Logo CBP" class="navbar-logo-kecil">
+                <img src="{{ url_for('static', filename='img/logo_kpp.png') }}"
+                     alt="Logo KPP" class="navbar-logo-kecil">
+                <span class="navbar-nama-mobile">SIP-CBP KPP</span>
+            </div>
+
+            <span class="navbar-app-name d-none d-lg-inline">
+                Sistem Informasi Presensi &amp; Administrasi CBP-KPP DKAC Sugio
+            </span>
+
             <div class="d-flex align-items-center gap-2 ms-auto">
-                <span class="user-name">{{ session.get('nama_lengkap', 'Pengguna') }}
+                <span class="user-name d-none d-sm-inline">
+                    {{ session.get('nama_lengkap', 'Pengguna') }}
                     <small class="user-role">({{ session.get('peran', '') }})</small>
                 </span>
                 <a class="btn btn-logout btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
             </div>
         </nav>
 
-        <main class="container-fluid px-4 py-4">
+        <main class="container-fluid px-3 px-md-4 py-4">
             {# Flash message sebagai alert Bootstrap yang bisa ditutup. #}
             {% with pesan = get_flashed_messages(with_categories=true) %}
                 {% for kategori, teks in pesan %}
                 <div class="alert alert-{{ 'danger' if kategori == 'error' else kategori }} alert-sm-compact alert-dismissible fade show" role="alert">
                     {{ teks }}
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                 </div>
                 {% endfor %}
             {% endwith %}
@@ -72,7 +128,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
-    {# Block untuk skrip halaman tertentu, mis. Html5Qrcode pada halaman scan. #}
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

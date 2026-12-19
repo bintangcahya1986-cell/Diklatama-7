@@ -1,0 +1,52 @@
+{# Form ubah pengguna: username, nama, peran, dan password opsional. #}
+{% extends "base.html" %}
+
+{% block title %}Ubah Pengguna{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0 page-title">Ubah Pengguna &mdash; {{ item.username }}</h1>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin.users') }}">Kembali</a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="{{ url_for('admin.users_edit', user_id=item.id) }}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="username">Username *</label>
+                    <input class="form-control" type="text" id="username" name="username"
+                           value="{{ item.username }}" required>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label" for="nama_lengkap">Nama Lengkap *</label>
+                    <input class="form-control" type="text" id="nama_lengkap" name="nama_lengkap"
+                           value="{{ item.nama_lengkap }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="peran">Peran</label>
+                    <select class="form-select" id="peran" name="peran">
+                        {% for pilihan in peran_tersedia %}
+                        <option value="{{ pilihan }}" {% if item.peran == pilihan %}selected{% endif %}>{{ pilihan|capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="password">Password Baru</label>
+                    <input class="form-control" type="password" id="password" name="password"
+                           minlength="6" autocomplete="new-password">
+                    <div class="form-text">Biarkan kosong bila password tidak diubah.</div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Simpan</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('admin.users') }}">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{# Daftar materi satu kegiatan: tabel sesi dan form tambah materi. #}
+{% extends "base.html" %}
+
+{% block title %}Materi Kegiatan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0 page-title">Materi &mdash; {{ kegiatan.nama_kegiatan }}</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('laporan.ekspor_kegiatan', kegiatan_id=kegiatan.id) }}">Download Excel</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('kegiatan.list_kegiatan') }}">Kembali</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header card-header-sip">Daftar Materi ({{ daftar_materi|length }})</div>
+            <div class="table-responsive">
+                <table class="table table-hover table-compact mb-0">
+                    <thead>
+                        <tr>
+                            <th>Nama Materi</th>
+                            <th>Pemateri</th>
+                            <th>Tanggal</th>
+                            <th>Jam</th>
+                            <th>Hadir</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in daftar_materi %}
+                        {% set m = item.materi %}
+                        <tr>
+                            <td>{{ m.nama_materi }}</td>
+                            <td>{{ m.nama_pemateri or '-' }}</td>
+                            <td>{{ m.tanggal_materi or m.tanggal_kegiatan }}</td>
+                            <td>{{ (m.jam_mulai or '-') }} - {{ (m.jam_selesai or '-') }}</td>
+                            <td>{{ item.jumlah_hadir }}</td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-primary btn-sm"
+                                   href="{{ url_for('laporan.ekspor_materi', materi_id=m.id) }}">Ekspor</a>
+                                <a class="btn btn-outline-secondary btn-sm"
+                                   href="{{ url_for('materi.edit', materi_id=m.id) }}">Ubah</a>
+                                <form class="d-inline" method="post"
+                                      action="{{ url_for('materi.hapus', materi_id=m.id) }}"
+                                      onsubmit="return confirm('Hapus materi {{ m.nama_materi }} beserta presensinya?');">
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-secondary py-3">Belum ada materi pada kegiatan ini.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header card-header-sip">Tambah Materi</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('materi.tambah', kegiatan_id=kegiatan.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label" for="nama_materi">Nama Materi *</label>
+                        <input class="form-control" type="text" id="nama_materi" name="nama_materi" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="nama_pemateri">Nama Pemateri</label>
+                        <input class="form-control" type="text" id="nama_pemateri" name="nama_pemateri">
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="tanggal_materi">Tanggal</label>
+                            <input class="form-control" type="date" id="tanggal_materi" name="tanggal_materi"
+                                   value="{{ kegiatan.tanggal_kegiatan }}">
+                        </div>
+                        <div class="col-3 mb-3">
+                            <label class="form-label" for="jam_mulai">Mulai</label>
+                            <input class="form-control" type="time" id="jam_mulai" name="jam_mulai">
+                        </div>
+                        <div class="col-3 mb-3">
+                            <label class="form-label" for="jam_selesai">Selesai</label>
+                            <input class="form-control" type="time" id="jam_selesai" name="jam_selesai">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="keterangan">Keterangan</label>
+                        <textarea class="form-control" id="keterangan" name="keterangan" rows="2"></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Tambah Materi</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -23,3 +23,6 @@ class Config:
 
     # Folder untuk hasil ekspor laporan Excel.
     EXPORT_FOLDER = os.path.join(BASE_DIR, "exports")
+
+    # Folder untuk salinan backup database SQLite.
+    BACKUP_FOLDER = os.path.join(BASE_DIR, "backups")

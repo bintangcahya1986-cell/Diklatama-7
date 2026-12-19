@@ -1,4 +1,4 @@
-{# Form tambah/edit kegiatan: kerangka tahap struktur, field diisi tahap berikutnya. #}
+{# Form tambah/edit kegiatan: nama, tanggal, lokasi, keterangan, status. #}
 {% extends "base.html" %}
 
 {% block title %}{% if mode == 'edit' %}Ubah Kegiatan{% else %}Tambah Kegiatan{% endif %}{% endblock %}
@@ -8,10 +8,49 @@
     {% if mode == 'edit' %}Ubah Kegiatan{% else %}Tambah Kegiatan{% endif %}
 </h1>
 
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
 <div class="card">
-    <div class="card-body text-secondary">
-        Fitur ini akan segera tersedia: form kegiatan (nama, tanggal, lokasi, keterangan,
-        status) untuk mode {{ mode }}{% if kegiatan_id %} (kegiatan id {{ kegiatan_id }}){% endif %}.
+    <div class="card-body">
+        <form method="post"
+              action="{% if mode == 'edit' %}{{ url_for('kegiatan.edit', kegiatan_id=kegiatan_id) }}{% else %}{{ url_for('kegiatan.tambah') }}{% endif %}">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="nama_kegiatan">Nama Kegiatan *</label>
+                    <input class="form-control" type="text" id="nama_kegiatan" name="nama_kegiatan"
+                           value="{{ data.nama_kegiatan or '' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="tanggal_kegiatan">Tanggal Kegiatan *</label>
+                    <input class="form-control" type="date" id="tanggal_kegiatan" name="tanggal_kegiatan"
+                           value="{{ data.tanggal_kegiatan or '' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="lokasi">Lokasi</label>
+                    <input class="form-control" type="text" id="lokasi" name="lokasi"
+                           value="{{ data.lokasi or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="status">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        {% for pilihan in status_tersedia %}
+                        <option value="{{ pilihan }}" {% if data.status == pilihan %}selected{% endif %}>{{ pilihan|capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text">Presensi QR hanya bisa dicatat pada kegiatan "berlangsung".</div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="keterangan">Keterangan</label>
+                    <textarea class="form-control" id="keterangan" name="keterangan" rows="2">{{ data.keterangan or '' }}</textarea>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Simpan</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('kegiatan.list_kegiatan') }}">Batal</a>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

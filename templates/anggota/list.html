@@ -1,4 +1,4 @@
-{# Daftar anggota: halaman kerangka tahap struktur, isi tabel pada tahap anggota. #}
+{# Daftar anggota: pencarian, tabel data, dan aksi detail/ubah/hapus. #}
 {% extends "base.html" %}
 
 {% block title %}Database Anggota{% endblock %}
@@ -9,10 +9,69 @@
     <a class="btn btn-primary btn-sm" href="{{ url_for('anggota.tambah') }}">Tambah Anggota</a>
 </div>
 
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" action="{{ url_for('anggota.list_anggota') }}" class="row g-2">
+            <div class="col-md-6">
+                <input class="form-control" type="search" name="cari" value="{{ kata_kunci }}"
+                       placeholder="Cari nama, nomor identitas, atau jabatan...">
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-outline-primary" type="submit">Cari</button>
+                {% if kata_kunci %}
+                <a class="btn btn-outline-secondary" href="{{ url_for('anggota.list_anggota') }}">Reset</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="card">
-    <div class="card-body text-secondary">
-        Fitur ini akan segera tersedia: tabel daftar anggota dengan pencarian,
-        detail, ubah, dan hapus (diimplementasikan pada tahap manajemen anggota).
+    <div class="card-header card-header-sip">Daftar Anggota ({{ daftar_anggota|length }})</div>
+    <div class="table-responsive">
+        <table class="table table-hover table-compact mb-0">
+            <thead>
+                <tr>
+                    <th>No. Identitas</th>
+                    <th>Nama Lengkap</th>
+                    <th>Jabatan</th>
+                    <th>Asal Ranting</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in daftar_anggota %}
+                <tr>
+                    <td>{{ item.nomor_identitas }}</td>
+                    <td>
+                        <a href="{{ url_for('anggota.detail', anggota_id=item.id) }}">{{ item.nama_lengkap }}</a>
+                    </td>
+                    <td>{{ item.jabatan or '-' }}</td>
+                    <td>{{ item.asal_ranting or '-' }}</td>
+                    <td>
+                        {% if item.status_keanggotaan == 'aktif' %}
+                        <span class="badge text-bg-success">Aktif</span>
+                        {% else %}
+                        <span class="badge text-bg-secondary">Nonaktif</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.qr_view', anggota_id=item.id) }}">QR</a>
+                        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.id_card', anggota_id=item.id) }}">ID Card</a>
+                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anggota.edit', anggota_id=item.id) }}">Ubah</a>
+                        <form class="d-inline" method="post"
+                              action="{{ url_for('anggota.hapus', anggota_id=item.id) }}"
+                              onsubmit="return confirm('Hapus anggota {{ item.nama_lengkap }} beserta presensinya?');">
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-secondary py-3">Belum ada anggota terdaftar.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 {% endblock %}

@@ -1,4 +1,4 @@
-{# Halaman pemindaian QR: kerangka tahap struktur, kamera Html5Qrcode diisi tahap presensi. #}
+{# Halaman pemindaian QR per materi: kegiatan, materi, kamera, hasil scan. #}
 {% extends "base.html" %}
 
 {% block title %}Presensi Scan QR{% endblock %}
@@ -6,13 +6,51 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h4 mb-0 page-title">Presensi Scan QR</h1>
-    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('presensi.manual') }}">Presensi Manual</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('presensi.manual') }}">Presensi Manual</a>
+        <a class="btn btn-success btn-sm" href="{{ url_for('laporan.ekspor_semua') }}">Download Excel</a>
+    </div>
 </div>
 
+{% if daftar_kegiatan %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="pilihKegiatan">Kegiatan yang sedang berlangsung</label>
+                <select class="form-select" id="pilihKegiatan">
+                    {% for item in daftar_kegiatan %}
+                    <option value="{{ item.id }}">{{ item.nama_kegiatan }} &mdash; {{ item.tanggal_kegiatan }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="pilihMateri">Materi / sesi yang dipindai</label>
+                <select class="form-select" id="pilihMateri">
+                    <option value="">- pilih kegiatan dahulu -</option>
+                </select>
+                <div class="form-text">Ganti pilihan materi setiap pergantian sesi; QR ID Card peserta tetap sama.</div>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary" type="button" id="mulaiScan">Mulai Kamera</button>
+            <button class="btn btn-outline-secondary" type="button" id="stopScan" disabled>Stop Kamera</button>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    Tidak ada kegiatan berstatus <strong>berlangsung</strong>. Ubah status kegiatan
+    menjadi "berlangsung" pada menu Kegiatan agar presensi QR bisa dicatat.
+</div>
+{% endif %}
+
+<div id="hasilScan" class="mb-3" aria-live="polite"></div>
+
 <div class="card">
-    <div class="card-body text-secondary">
-        Fitur ini akan segera tersedia: pemilihan kegiatan berlangsung dan area kamera
-        untuk memindai QR Code anggota beserta notifikasi hasil pemindaian.
+    <div class="card-header card-header-sip">Kamera Pemindai</div>
+    <div class="card-body">
+        <div id="reader"></div>
     </div>
 </div>
 {% endblock %}

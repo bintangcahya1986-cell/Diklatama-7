@@ -1,0 +1,32 @@
+{
+    "name": "SIP-CBP KPP - CBP-KPP DKAC Sugio",
+    "short_name": "SIP-CBP KPP",
+    "description": "Sistem Informasi Presensi dan Administrasi CBP-KPP DKAC Sugio: administrasi anggota, database anggota, ID Card QR, presensi kegiatan, laporan, dan ekspor Excel.",
+    "lang": "id",
+    "start_url": "/dashboard",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#f1f3f6",
+    "theme_color": "#1a4f8a",
+    "icons": [
+        {
+            "src": "/static/img/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/static/img/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/static/img/icons/icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

@@ -1,4 +1,4 @@
-{# Daftar kegiatan: kerangka tahap struktur, isi tabel pada tahap kegiatan. #}
+{# Daftar kegiatan: tabel nama, tanggal, status, jumlah hadir, dan aksi. #}
 {% extends "base.html" %}
 
 {% block title %}Data Kegiatan{% endblock %}
@@ -10,9 +10,50 @@
 </div>
 
 <div class="card">
-    <div class="card-body text-secondary">
-        Fitur ini akan segera tersedia: tabel daftar kegiatan beserta status dan
-        aksi ubah/hapus (diimplementasikan pada tahap manajemen kegiatan).
+    <div class="card-header card-header-sip">Daftar Kegiatan ({{ daftar_kegiatan|length }})</div>
+    <div class="table-responsive">
+        <table class="table table-hover table-compact mb-0">
+            <thead>
+                <tr>
+                    <th>Nama Kegiatan</th>
+                    <th>Tanggal</th>
+                    <th>Lokasi</th>
+                    <th>Status</th>
+                    <th>Hadir</th>
+                    <th>Materi</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in daftar_kegiatan %}
+                {% set k = item.kegiatan %}
+                <tr>
+                    <td>{{ k.nama_kegiatan }}</td>
+                    <td>{{ k.tanggal_kegiatan }}</td>
+                    <td>{{ k.lokasi or '-' }}</td>
+                    <td>
+                        {% if k.status == 'berlangsung' %}<span class="badge text-bg-primary">Berlangsung</span>
+                        {% elif k.status == 'selesai' %}<span class="badge text-bg-success">Selesai</span>
+                        {% elif k.status == 'dibatalkan' %}<span class="badge text-bg-danger">Dibatalkan</span>
+                        {% else %}<span class="badge text-bg-secondary">Terjadwal</span>{% endif %}
+                    </td>
+                    <td>{{ item.jumlah_hadir }}</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('materi.daftar', kegiatan_id=k.id) }}">Materi ({{ item.jumlah_materi }})</a>
+                        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('laporan.ekspor_kegiatan', kegiatan_id=k.id) }}">Ekspor</a>
+                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('kegiatan.edit', kegiatan_id=k.id) }}">Ubah</a>
+                        <form class="d-inline" method="post"
+                              action="{{ url_for('kegiatan.hapus', kegiatan_id=k.id) }}"
+                              onsubmit="return confirm('Hapus kegiatan {{ k.nama_kegiatan }} beserta presensinya?');">
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-secondary py-3">Belum ada kegiatan terdaftar.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 {% endblock %}

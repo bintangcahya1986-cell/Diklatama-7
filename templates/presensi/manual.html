@@ -1,4 +1,4 @@
-{# Form presensi manual: kerangka tahap struktur, diisi tahap presensi QR. #}
+{# Form presensi manual per materi: kegiatan, materi, peserta, status. #}
 {% extends "base.html" %}
 
 {% block title %}Presensi Manual{% endblock %}
@@ -6,13 +6,97 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h4 mb-0 page-title">Presensi Manual</h1>
-    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('presensi.scan') }}">Presensi Scan QR</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('presensi.scan') }}">Presensi Scan QR</a>
+        <a class="btn btn-success btn-sm" href="{{ url_for('laporan.ekspor_semua') }}">Download Excel</a>
+    </div>
 </div>
 
-<div class="card">
-    <div class="card-body text-secondary">
-        Fitur ini akan segera tersedia: form pencatatan kehadiran manual (pilih kegiatan
-        dan anggota) sebagai alternatif bila kamera bermasalah.
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header card-header-sip">Catat Kehadiran</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('presensi.manual') }}" id="formManual">
+                    <div class="mb-3">
+                        <label class="form-label" for="kegiatan_id">Kegiatan *</label>
+                        <select class="form-select" id="kegiatan_id" name="kegiatan_id" required>
+                            <option value="">- pilih kegiatan -</option>
+                            {% for item in daftar_kegiatan %}
+                            <option value="{{ item.id }}">{{ item.nama_kegiatan }} ({{ item.tanggal_kegiatan }}) - {{ item.status }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="materi_id">Materi</label>
+                        <select class="form-select" id="materi_id" name="materi_id">
+                            <option value="">- tanpa materi (presensi kegiatan) -</option>
+                            {% for item in daftar_materi %}
+                            <option value="{{ item.id }}">{{ item.nama_kegiatan }} &mdash; {{ item.nama_materi }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Pastikan materi yang dipilih berasal dari kegiatan terpilih.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="anggota_id">Peserta *</label>
+                        <select class="form-select" id="anggota_id" name="anggota_id" required>
+                            <option value="">- pilih peserta -</option>
+                            {% for item in daftar_anggota %}
+                            <option value="{{ item.id }}">{{ item.nomor_identitas }} &mdash; {{ item.nama_lengkap }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if not daftar_anggota %}
+                        <div class="form-text">Belum ada peserta yang cocok; tambah anggota dahulu.</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="status_kehadiran">Status Kehadiran</label>
+                        <select class="form-select" id="status_kehadiran" name="status_kehadiran">
+                            {% for pilihan in status_tersedia %}
+                            <option value="{{ pilihan }}">{{ pilihan|capitalize }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Catat Presensi</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header card-header-sip">Saring Daftar Peserta</div>
+            <div class="card-body">
+                <form method="get" action="{{ url_for('presensi.manual') }}" class="row g-2 mb-3">
+                    <div class="col">
+                        <input class="form-control" type="search" name="cari" value="{{ kata_kunci }}"
+                               placeholder="Cari nama, nomor identitas, atau jabatan untuk mempersempit pilihan...">
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-outline-primary" type="submit">Saring</button>
+                    </div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-hover table-compact mb-0">
+                        <thead><tr><th>No. Identitas</th><th>Nama</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for item in daftar_anggota %}
+                            <tr>
+                                <td>{{ item.nomor_identitas }}</td>
+                                <td>{{ item.nama_lengkap }}</td>
+                                <td>{{ item.status_keanggotaan }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-center text-secondary py-3">Tidak ada peserta yang cocok.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

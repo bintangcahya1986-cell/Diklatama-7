@@ -1,4 +1,4 @@
-{# Halaman kelola user (khusus admin): kerangka tahap struktur. #}
+{# Halaman kelola user (khusus admin): daftar user dan form tambah user. #}
 {% extends "base.html" %}
 
 {% block title %}Kelola User{% endblock %}
@@ -6,13 +6,74 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h4 mb-0 page-title">Kelola User</h1>
-    <a class="btn btn-primary btn-sm" href="#">Tambah User</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.backup') }}">Halaman Backup</a>
 </div>
 
-<div class="card">
-    <div class="card-body text-secondary">
-        Fitur ini akan segera tersedia: tabel pengguna (username, nama, peran) dengan aksi
-        ubah password dan hapus (diimplementasikan pada tahap administrasi lanjutan).
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header card-header-sip">Daftar Pengguna ({{ daftar_user|length }})</div>
+            <div class="table-responsive">
+                <table class="table table-hover table-compact mb-0">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Nama Lengkap</th>
+                            <th>Peran</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in daftar_user %}
+                        <tr>
+                            <td>{{ item.username }}</td>
+                            <td>{{ item.nama_lengkap }}</td>
+                            <td>{{ item.peran }}</td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-secondary btn-sm"
+                                   href="{{ url_for('admin.users_edit', user_id=item.id) }}">Ubah</a>
+                                <form class="d-inline" method="post"
+                                      action="{{ url_for('admin.users_hapus', user_id=item.id) }}"
+                                      onsubmit="return confirm('Hapus pengguna {{ item.username }}?');">
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header card-header-sip">Tambah Pengguna</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin.users_tambah') }}">
+                    <div class="mb-3">
+                        <label class="form-label" for="username">Username *</label>
+                        <input class="form-control" type="text" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="nama_lengkap">Nama Lengkap *</label>
+                        <input class="form-control" type="text" id="nama_lengkap" name="nama_lengkap" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="password">Password *</label>
+                        <input class="form-control" type="password" id="password" name="password"
+                               minlength="6" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="peran">Peran</label>
+                        <select class="form-select" id="peran" name="peran">
+                            <option value="panitia">Panitia</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Tambah User</button>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

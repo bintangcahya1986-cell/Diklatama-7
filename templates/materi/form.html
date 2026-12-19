@@ -1,0 +1,57 @@
+{# Form ubah materi: nama, pemateri, tanggal, jam, dan keterangan. #}
+{% extends "base.html" %}
+
+{% block title %}Ubah Materi{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0 page-title">Ubah Materi &mdash; {{ kegiatan.nama_kegiatan }}</h1>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('materi.daftar', kegiatan_id=kegiatan.id) }}">Kembali</a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="{{ url_for('materi.edit', materi_id=materi_id) }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="nama_materi">Nama Materi *</label>
+                    <input class="form-control" type="text" id="nama_materi" name="nama_materi"
+                           value="{{ data.nama_materi or '' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="nama_pemateri">Nama Pemateri</label>
+                    <input class="form-control" type="text" id="nama_pemateri" name="nama_pemateri"
+                           value="{{ data.nama_pemateri or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="tanggal_materi">Tanggal</label>
+                    <input class="form-control" type="date" id="tanggal_materi" name="tanggal_materi"
+                           value="{{ data.tanggal_materi or kegiatan.tanggal_kegiatan }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="jam_mulai">Jam Mulai</label>
+                    <input class="form-control" type="time" id="jam_mulai" name="jam_mulai"
+                           value="{{ data.jam_mulai or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="jam_selesai">Jam Selesai</label>
+                    <input class="form-control" type="time" id="jam_selesai" name="jam_selesai"
+                           value="{{ data.jam_selesai or '' }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="keterangan">Keterangan</label>
+                    <textarea class="form-control" id="keterangan" name="keterangan" rows="2">{{ data.keterangan or '' }}</textarea>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Simpan</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('materi.daftar', kegiatan_id=kegiatan.id) }}">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

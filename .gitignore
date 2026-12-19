@@ -11,3 +11,6 @@ exports/*
 !exports/.gitkeep
 backups/*
 !backups/.gitkeep
+
+# Keluaran skrip uji lokal
+uji_*.txt

@@ -5,7 +5,7 @@ from database.db import get_db
 KOLOM_ANGGOTA = [
     "nomor_identitas", "nama_lengkap", "jenis_kelamin", "tempat_lahir",
     "tanggal_lahir", "alamat", "nomor_hp", "jabatan", "asal_ranting",
-    "jenjang_kaderisasi", "tahun_gabung", "status_keanggotaan",
+    "jenjang_kaderisasi", "tahun_gabung", "status_keanggotaan", "foto",
 ]
 
 

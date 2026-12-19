@@ -21,6 +21,13 @@ class Config:
     # Folder untuk file gambar yang diunggah (mis. logo organisasi).
     UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "img")
 
+    # Folder khusus foto profil peserta.
+    FOTO_FOLDER = os.path.join(BASE_DIR, "static", "uploads", "foto")
+
+    # Format dan ukuran file foto yang diizinkan.
+    FOTO_EKSTENSI = {"jpg", "jpeg", "png", "webp"}
+    FOTO_MAKS_BYTES = 3 * 1024 * 1024  # 3 MB
+
     # Folder untuk hasil ekspor laporan Excel.
     EXPORT_FOLDER = os.path.join(BASE_DIR, "exports")
 

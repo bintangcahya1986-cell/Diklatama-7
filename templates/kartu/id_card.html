@@ -1,4 +1,4 @@
-{# Pratinjau ID Card anggota siap cetak; gaya cetak di style.css. #}
+{# Pratinjau ID Card anggota: foto profil + QR Code + data singkat, siap cetak. #}
 {% extends "base.html" %}
 
 {% block title %}Cetak ID Card{% endblock %}
@@ -8,11 +8,13 @@
     <h1 class="h4 mb-0 page-title">Cetak ID Card &mdash; {{ anggota.nomor_identitas }}</h1>
     <div class="d-flex gap-2">
         <button class="btn btn-primary btn-sm" type="button" onclick="window.print()">Cetak</button>
-        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anggota.detail', anggota_id=anggota.id) }}">Kembali</a>
+        <a class="btn btn-outline-secondary btn-sm"
+           href="{{ url_for('anggota.detail', anggota_id=anggota.id) }}">Kembali</a>
     </div>
 </div>
 
 <div class="id-card" id="idCard">
+    {# Header: logo CBP (kiri) · nama organisasi (tengah) · logo KPP (kanan) #}
     <div class="id-card-header">
         <img src="{{ url_for('static', filename='img/logo_cbp.png') }}" alt="Logo CBP">
         <div class="id-card-org">
@@ -21,9 +23,24 @@
         </div>
         <img src="{{ url_for('static', filename='img/logo_kpp.png') }}" alt="Logo KPP">
     </div>
+
+    {# Body: foto profil · QR Code · data singkat #}
     <div class="id-card-body">
+        {# Foto profil atau placeholder bila belum ada #}
+        <div class="id-card-foto-wrap">
+            {% if anggota.foto %}
+            <img src="{{ url_for('static', filename=anggota.foto) }}"
+                 alt="Foto {{ anggota.nama_lengkap }}" class="id-card-foto">
+            {% else %}
+            <div class="id-card-foto-placeholder">&#128100;</div>
+            {% endif %}
+        </div>
+
+        {# QR Code token permanen #}
         <img class="id-card-qr" alt="QR Code {{ anggota.nomor_identitas }}"
              src="{{ url_for('kartu.qr_png', anggota_id=anggota.id) }}">
+
+        {# Data identitas singkat #}
         <div class="id-card-info">
             <div class="id-card-label">KARTU ANGGOTA</div>
             <div class="id-card-nama">{{ anggota.nama_lengkap }}</div>
@@ -32,6 +49,7 @@
             <div class="id-card-baris">{{ anggota.asal_ranting or 'CBP-KPP DKAC Sugio' }}</div>
         </div>
     </div>
+
     <div class="id-card-footer">Kartu ini berlaku selama status keanggotaan aktif.</div>
 </div>
 {% endblock %}

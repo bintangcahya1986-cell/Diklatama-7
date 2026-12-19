@@ -1,12 +1,12 @@
-{# Detail satu anggota: profil lengkap dan riwayat kehadiran. #}
+{# Detail satu anggota: foto profil, data lengkap, dan riwayat kehadiran. #}
 {% extends "base.html" %}
 
 {% block title %}Detail Anggota{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <h1 class="h4 mb-0 page-title">{{ anggota.nomor_identitas }} &mdash; {{ anggota.nama_lengkap }}</h1>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.qr_view', anggota_id=anggota.id) }}">QR Code</a>
         <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.id_card', anggota_id=anggota.id) }}">ID Card</a>
         <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('laporan.ekspor_anggota', anggota_id=anggota.id) }}">Ekspor Riwayat</a>
@@ -15,55 +15,97 @@
 </div>
 
 <div class="row g-3">
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header card-header-sip">Profil Anggota</div>
-            <div class="card-body">
-                <dl class="row mb-0 detail-list">
-                    <dt class="col-sm-4">Nomor Identitas</dt><dd class="col-sm-8">{{ anggota.nomor_identitas }}</dd>
-                    <dt class="col-sm-4">Nama Lengkap</dt><dd class="col-sm-8">{{ anggota.nama_lengkap }}</dd>
-                    <dt class="col-sm-4">Jenis Kelamin</dt>
-                        <dd class="col-sm-8">{{ 'Laki-laki' if anggota.jenis_kelamin == 'L' else ('Perempuan' if anggota.jenis_kelamin == 'P' else '-') }}</dd>
-                    <dt class="col-sm-4">Tempat, Tgl Lahir</dt>
-                        <dd class="col-sm-8">{{ (anggota.tempat_lahir or '-') }}{% if anggota.tanggal_lahir %}, {{ anggota.tanggal_lahir }}{% endif %}</dd>
-                    <dt class="col-sm-4">Alamat</dt><dd class="col-sm-8">{{ anggota.alamat or '-' }}</dd>
-                    <dt class="col-sm-4">Nomor HP</dt><dd class="col-sm-8">{{ anggota.nomor_hp or '-' }}</dd>
-                    <dt class="col-sm-4">Jabatan</dt><dd class="col-sm-8">{{ anggota.jabatan or '-' }}</dd>
-                    <dt class="col-sm-4">Asal Ranting</dt><dd class="col-sm-8">{{ anggota.asal_ranting or '-' }}</dd>
-                    <dt class="col-sm-4">Jenjang Kaderisasi</dt><dd class="col-sm-8">{{ anggota.jenjang_kaderisasi or '-' }}</dd>
-                    <dt class="col-sm-4">Tahun Gabung</dt><dd class="col-sm-8">{{ anggota.tahun_gabung or '-' }}</dd>
-                    <dt class="col-sm-4">Status</dt>
-                        <dd class="col-sm-8">
-                            {% if anggota.status_keanggotaan == 'aktif' %}
-                            <span class="badge text-bg-success">Aktif</span>
-                            {% else %}
-                            <span class="badge text-bg-secondary">Nonaktif</span>
-                            {% endif %}
-                        </dd>
-                </dl>
+    {# Kolom kiri: foto + identitas singkat #}
+    <div class="col-sm-4 col-lg-3">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                {% if anggota.foto %}
+                <img src="{{ url_for('static', filename=anggota.foto) }}"
+                     alt="Foto {{ anggota.nama_lengkap }}"
+                     class="foto-profil-detail mb-3">
+                {% else %}
+                <div class="foto-placeholder-detail mb-3">
+                    <span>&#128100;</span>
+                </div>
+                {% endif %}
+                <div class="fw-bold">{{ anggota.nama_lengkap }}</div>
+                <div class="text-secondary small">{{ anggota.nomor_identitas }}</div>
+                <div class="mt-1">
+                    {% if anggota.status_keanggotaan == 'aktif' %}
+                    <span class="badge text-bg-success">Aktif</span>
+                    {% else %}
+                    <span class="badge text-bg-secondary">Nonaktif</span>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-lg-6">
+
+    {# Kolom kanan: profil lengkap #}
+    <div class="col-sm-8 col-lg-9">
+        <div class="card mb-3">
+            <div class="card-header card-header-sip">Profil Anggota</div>
+            <div class="card-body">
+                <dl class="row mb-0 detail-list">
+                    <dt class="col-sm-4">Nomor Identitas</dt>
+                    <dd class="col-sm-8">{{ anggota.nomor_identitas }}</dd>
+
+                    <dt class="col-sm-4">Nama Lengkap</dt>
+                    <dd class="col-sm-8">{{ anggota.nama_lengkap }}</dd>
+
+                    <dt class="col-sm-4">Jenis Kelamin</dt>
+                    <dd class="col-sm-8">{{ 'Laki-laki' if anggota.jenis_kelamin == 'L' else ('Perempuan' if anggota.jenis_kelamin == 'P' else '-') }}</dd>
+
+                    <dt class="col-sm-4">Tempat, Tgl Lahir</dt>
+                    <dd class="col-sm-8">{{ (anggota.tempat_lahir or '-') }}{% if anggota.tanggal_lahir %}, {{ anggota.tanggal_lahir }}{% endif %}</dd>
+
+                    <dt class="col-sm-4">Alamat</dt>
+                    <dd class="col-sm-8">{{ anggota.alamat or '-' }}</dd>
+
+                    <dt class="col-sm-4">Nomor HP</dt>
+                    <dd class="col-sm-8">{{ anggota.nomor_hp or '-' }}</dd>
+
+                    <dt class="col-sm-4">Jabatan</dt>
+                    <dd class="col-sm-8">{{ anggota.jabatan or '-' }}</dd>
+
+                    <dt class="col-sm-4">Asal Ranting</dt>
+                    <dd class="col-sm-8">{{ anggota.asal_ranting or '-' }}</dd>
+
+                    <dt class="col-sm-4">Jenjang Kaderisasi</dt>
+                    <dd class="col-sm-8">{{ anggota.jenjang_kaderisasi or '-' }}</dd>
+
+                    <dt class="col-sm-4">Tahun Gabung</dt>
+                    <dd class="col-sm-8">{{ anggota.tahun_gabung or '-' }}</dd>
+                </dl>
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-header card-header-sip">Riwayat Kehadiran ({{ riwayat|length }})</div>
             <div class="table-responsive">
                 <table class="table table-hover table-compact mb-0">
                     <thead>
-                        <tr><th>Kegiatan</th><th>Materi</th><th>Tanggal</th><th>Status</th><th>Metode</th><th>Waktu Presensi</th></tr>
+                        <tr>
+                            <th>Kegiatan</th><th>Materi</th><th>Tanggal</th>
+                            <th>Status</th><th>Metode</th><th>Waktu</th>
+                        </tr>
                     </thead>
                     <tbody>
                         {% for item in riwayat %}
                         <tr>
                             <td>{{ item.nama_kegiatan }}</td>
-                            <td>{{ item.nama_materi or '(tingkat kegiatan)' }}</td>
+                            <td>{{ item.nama_materi or '(kegiatan)' }}</td>
                             <td>{{ item.tanggal_kegiatan }}</td>
                             <td>{{ (item.status_kehadiran or 'hadir')|capitalize }}</td>
                             <td>{{ 'QR' if item.metode == 'qr' else 'Manual' }}</td>
                             <td>{{ item.waktu_presensi }}</td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="6" class="text-center text-secondary py-3">Belum ada riwayat kehadiran.</td></tr>
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-3">
+                                Belum ada riwayat kehadiran.
+                            </td>
+                        </tr>
                         {% endfor %}
                     </tbody>
                 </table>

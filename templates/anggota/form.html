@@ -1,4 +1,4 @@
-{# Form tambah/edit anggota: identitas, data pribadi, jabatan, status. #}
+{# Form tambah/edit anggota dengan upload foto. #}
 {% extends "base.html" %}
 
 {% block title %}{% if mode == 'edit' %}Ubah Anggota{% else %}Tambah Anggota{% endif %}{% endblock %}
@@ -14,91 +14,158 @@
 
 <div class="card">
     <div class="card-body">
-        <form method="post"
+        {# enctype wajib untuk upload file #}
+        <form method="post" enctype="multipart/form-data"
               action="{% if mode == 'edit' %}{{ url_for('anggota.edit', anggota_id=anggota_id) }}{% else %}{{ url_for('anggota.tambah') }}{% endif %}">
             <div class="row g-3">
-                <div class="col-md-4">
-                    <label class="form-label" for="nomor_identitas">Nomor Identitas</label>
-                    {% if mode == 'edit' %}
-                    <input class="form-control" type="text" value="{{ nomor_identitas }}" disabled>
-                    <input type="hidden" name="nomor_identitas" value="{{ nomor_identitas }}">
-                    <div class="form-text">Nomor identitas permanen dan tidak dapat diubah.</div>
-                    {% else %}
-                    <input class="form-control" type="text" id="nomor_identitas" name="nomor_identitas"
-                           value="{{ data.nomor_identitas or nomor_berikutnya }}"
-                           placeholder="{{ nomor_berikutnya }}">
-                    <div class="form-text">Biarkan sesuai isi untuk nomor otomatis.</div>
+
+                {# Kolom kiri: foto profil #}
+                <div class="col-md-3 d-flex flex-column align-items-center">
+                    <div class="foto-preview-wrap mb-2">
+                        {% if mode == 'edit' and data.foto %}
+                        <img id="fotoPreview" src="{{ url_for('static', filename=data.foto) }}"
+                             alt="Foto {{ data.nama_lengkap or '' }}" class="foto-profil-preview">
+                        {% else %}
+                        <div id="fotoPlaceholder" class="foto-placeholder">
+                            <span>&#128100;</span>
+                            <small>Belum ada foto</small>
+                        </div>
+                        <img id="fotoPreview" src="" alt="" class="foto-profil-preview d-none">
+                        {% endif %}
+                    </div>
+                    <label class="form-label text-center small w-100" for="foto">
+                        {% if mode == 'edit' and data.foto %}Ganti foto{% else %}Upload foto{% endif %}
+                    </label>
+                    <input class="form-control form-control-sm" type="file" id="foto" name="foto"
+                           accept=".jpg,.jpeg,.png,.webp" aria-describedby="fotoHelp">
+                    <div id="fotoHelp" class="form-text text-center">JPG/PNG/WebP · maks 3 MB</div>
+                    {% if mode == 'edit' and data.foto %}
+                    <form method="post"
+                          action="{{ url_for('anggota.hapus_foto', anggota_id=anggota_id) }}"
+                          class="mt-2 w-100"
+                          onsubmit="return confirm('Hapus foto profil ini?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm w-100">Hapus Foto</button>
+                    </form>
                     {% endif %}
                 </div>
-                <div class="col-md-8">
-                    <label class="form-label" for="nama_lengkap">Nama Lengkap *</label>
-                    <input class="form-control" type="text" id="nama_lengkap" name="nama_lengkap"
-                           value="{{ data.nama_lengkap or '' }}" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="jenis_kelamin">Jenis Kelamin</label>
-                    <select class="form-select" id="jenis_kelamin" name="jenis_kelamin">
-                        <option value="">-</option>
-                        <option value="L" {% if data.jenis_kelamin == 'L' %}selected{% endif %}>Laki-laki</option>
-                        <option value="P" {% if data.jenis_kelamin == 'P' %}selected{% endif %}>Perempuan</option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="tempat_lahir">Tempat Lahir</label>
-                    <input class="form-control" type="text" id="tempat_lahir" name="tempat_lahir"
-                           value="{{ data.tempat_lahir or '' }}">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="tanggal_lahir">Tanggal Lahir</label>
-                    <input class="form-control" type="date" id="tanggal_lahir" name="tanggal_lahir"
-                           value="{{ data.tanggal_lahir or '' }}">
-                </div>
-                <div class="col-12">
-                    <label class="form-label" for="alamat">Alamat</label>
-                    <textarea class="form-control" id="alamat" name="alamat" rows="2">{{ data.alamat or '' }}</textarea>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="nomor_hp">Nomor HP</label>
-                    <input class="form-control" type="text" id="nomor_hp" name="nomor_hp"
-                           value="{{ data.nomor_hp or '' }}">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="jabatan">Jabatan</label>
-                    <input class="form-control" type="text" id="jabatan" name="jabatan"
-                           value="{{ data.jabatan or '' }}">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="asal_ranting">Asal Ranting</label>
-                    <input class="form-control" type="text" id="asal_ranting" name="asal_ranting"
-                           value="{{ data.asal_ranting or '' }}">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="jenjang_kaderisasi">Jenjang Kaderisasi</label>
-                    <select class="form-select" id="jenjang_kaderisasi" name="jenjang_kaderisasi">
-                        <option value="">-</option>
-                        {% for pilihan in ['Calon Kader', 'Kader Pemula', 'Kader Madya', 'Kader Dasar', 'Kader Lanjutan'] %}
-                        <option value="{{ pilihan }}" {% if data.jenjang_kaderisasi == pilihan %}selected{% endif %}>{{ pilihan }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="tahun_gabung">Tahun Gabung</label>
-                    <input class="form-control" type="number" id="tahun_gabung" name="tahun_gabung"
-                           min="1900" max="2100" value="{{ data.tahun_gabung or '' }}">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="status_keanggotaan">Status Keanggotaan</label>
-                    <select class="form-select" id="status_keanggotaan" name="status_keanggotaan">
-                        <option value="aktif" {% if data.status_keanggotaan != 'nonaktif' %}selected{% endif %}>Aktif</option>
-                        <option value="nonaktif" {% if data.status_keanggotaan == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
-                    </select>
+
+                {# Kolom kanan: data anggota #}
+                <div class="col-md-9">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="nomor_identitas">Nomor Identitas</label>
+                            {% if mode == 'edit' %}
+                            <input class="form-control" type="text" value="{{ nomor_identitas }}" disabled>
+                            <input type="hidden" name="nomor_identitas" value="{{ nomor_identitas }}">
+                            <div class="form-text">Nomor identitas permanen.</div>
+                            {% else %}
+                            <input class="form-control" type="text" id="nomor_identitas"
+                                   name="nomor_identitas"
+                                   value="{{ data.nomor_identitas or nomor_berikutnya }}"
+                                   placeholder="{{ nomor_berikutnya }}">
+                            <div class="form-text">Biarkan untuk nomor otomatis.</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="nama_lengkap">Nama Lengkap *</label>
+                            <input class="form-control" type="text" id="nama_lengkap"
+                                   name="nama_lengkap"
+                                   value="{{ data.nama_lengkap or '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="jenis_kelamin">Jenis Kelamin</label>
+                            <select class="form-select" id="jenis_kelamin" name="jenis_kelamin">
+                                <option value="">-</option>
+                                <option value="L" {% if data.jenis_kelamin == 'L' %}selected{% endif %}>Laki-laki</option>
+                                <option value="P" {% if data.jenis_kelamin == 'P' %}selected{% endif %}>Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="tempat_lahir">Tempat Lahir</label>
+                            <input class="form-control" type="text" id="tempat_lahir"
+                                   name="tempat_lahir" value="{{ data.tempat_lahir or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="tanggal_lahir">Tanggal Lahir</label>
+                            <input class="form-control" type="date" id="tanggal_lahir"
+                                   name="tanggal_lahir" value="{{ data.tanggal_lahir or '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="alamat">Alamat</label>
+                            <textarea class="form-control" id="alamat" name="alamat"
+                                      rows="2">{{ data.alamat or '' }}</textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="nomor_hp">Nomor HP</label>
+                            <input class="form-control" type="text" id="nomor_hp" name="nomor_hp"
+                                   value="{{ data.nomor_hp or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="jabatan">Jabatan</label>
+                            <input class="form-control" type="text" id="jabatan" name="jabatan"
+                                   value="{{ data.jabatan or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="asal_ranting">Asal Ranting</label>
+                            <input class="form-control" type="text" id="asal_ranting"
+                                   name="asal_ranting" value="{{ data.asal_ranting or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="jenjang_kaderisasi">Jenjang Kaderisasi</label>
+                            <select class="form-select" id="jenjang_kaderisasi"
+                                    name="jenjang_kaderisasi">
+                                <option value="">-</option>
+                                {% for pilihan in ['Calon Kader','Kader Pemula','Kader Madya','Kader Dasar','Kader Lanjutan'] %}
+                                <option value="{{ pilihan }}"
+                                    {% if data.jenis_kelamin is defined and data.jenjang_kaderisasi == pilihan %}selected{% endif %}>{{ pilihan }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="tahun_gabung">Tahun Gabung</label>
+                            <input class="form-control" type="number" id="tahun_gabung"
+                                   name="tahun_gabung" min="1900" max="2100"
+                                   value="{{ data.tahun_gabung or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="status_keanggotaan">Status</label>
+                            <select class="form-select" id="status_keanggotaan"
+                                    name="status_keanggotaan">
+                                <option value="aktif"
+                                    {% if data.status_keanggotaan != 'nonaktif' %}selected{% endif %}>Aktif</option>
+                                <option value="nonaktif"
+                                    {% if data.status_keanggotaan == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
             </div>
+
             <div class="mt-4 d-flex gap-2">
                 <button class="btn btn-primary" type="submit">Simpan</button>
-                <a class="btn btn-outline-secondary" href="{{ url_for('anggota.list_anggota') }}">Batal</a>
+                <a class="btn btn-outline-secondary"
+                   href="{{ url_for('anggota.list_anggota') }}">Batal</a>
             </div>
         </form>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* Pratinjau foto sebelum submit. */
+document.getElementById('foto').addEventListener('change', function () {
+    var file = this.files[0];
+    var preview = document.getElementById('fotoPreview');
+    var placeholder = document.getElementById('fotoPlaceholder');
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+        preview.src = e.target.result;
+        preview.classList.remove('d-none');
+        if (placeholder) placeholder.classList.add('d-none');
+    };
+    reader.readAsDataURL(file);
+});
+</script>
 {% endblock %}

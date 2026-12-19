@@ -103,6 +103,11 @@ def init_db():
         with open(schema_path, encoding="utf-8") as f:
             conn.executescript(f.read())
 
+    # Tambah kolom foto bila belum ada (migrasi aman kolom baru).
+        kolom_anggota = _kolom_tabel(conn, "anggota")
+        if "foto" not in kolom_anggota and kolom_anggota:
+            conn.execute("ALTER TABLE anggota ADD COLUMN foto TEXT")
+
         # Pastikan kolom presensi baru hadir; migrasi penuh bila tabelnya versi lama.
         kolom = _kolom_tabel(conn, "presensi")
         if kolom and "materi_id" not in kolom:

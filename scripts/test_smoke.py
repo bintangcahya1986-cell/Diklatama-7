@@ -19,6 +19,8 @@ _BERKAS_SEMENTARA = os.path.join(tempfile.mkdtemp(prefix="sip_uji_"), "uji.db")
 config.Config.DATABASE = _BERKAS_SEMENTARA
 config.Config.BACKUP_FOLDER = os.path.join(
     os.path.dirname(_BERKAS_SEMENTARA), "backups")
+config.Config.FOTO_FOLDER = os.path.join(
+    os.path.dirname(_BERKAS_SEMENTARA), "foto")
 
 from openpyxl import load_workbook  # noqa: E402
 
@@ -125,6 +127,60 @@ def main():
             "nama_lengkap": "Budi Santoso Saya", "jenis_kelamin": "L",
             "jabatan": "Bendahara", "status_keanggotaan": "aktif",
         }, follow_redirects=False).status_code == 302)
+
+    # ===== Foto profil =====
+    import struct, zlib as _zlib
+    def _png_1px():
+        """Buat gambar PNG 1×1 merah valid sebagai byte literal."""
+        def chunk(tag, data):
+            c = struct.pack(">I", len(data)) + tag + data
+            return c + struct.pack(">I", _zlib.crc32(tag + data) & 0xFFFFFFFF)
+        idat = _zlib.compress(b"\x00\xFF\x00\x00\xFF")
+        return (b"\x89PNG\r\n\x1a\n"
+                + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", idat)
+                + chunk(b"IEND", b""))
+
+    png = _png_1px()
+    cek("upload foto valid",
+        client.post("/anggota/1/edit",
+                    data={"nama_lengkap": "Budi Santoso Saya",
+                          "jenis_kelamin": "L", "jabatan": "Bendahara",
+                          "status_keanggotaan": "aktif",
+                          "foto": (io.BytesIO(png), "foto.png")},
+                    content_type="multipart/form-data",
+                    follow_redirects=False).status_code == 302)
+    conn_foto = sqlite3.connect(_BERKAS_SEMENTARA)
+    baris_foto = conn_foto.execute(
+        "SELECT foto FROM anggota WHERE id = 1").fetchone()
+    conn_foto.close()
+    cek("kolom foto tersimpan di database",
+        baris_foto and baris_foto[0] and baris_foto[0].startswith("uploads/foto/"))
+    cek("detail anggota tampilkan foto",
+        b"uploads/foto/" in client.get("/anggota/1").data)
+    cek("tolak format file tidak valid",
+        b"Format file" in client.post(
+            "/anggota/1/edit",
+            data={"nama_lengkap": "Budi", "status_keanggotaan": "aktif",
+                  "foto": (io.BytesIO(b"bukan gambar"), "file.txt")},
+            content_type="multipart/form-data").data)
+    cek("tolak file terlalu besar",
+        b"besar" in client.post(
+            "/anggota/1/edit",
+            data={"nama_lengkap": "Budi", "status_keanggotaan": "aktif",
+                  "foto": (io.BytesIO(b"X" * (3 * 1024 * 1024 + 1)), "besar.jpg")},
+            content_type="multipart/form-data").data)
+    cek("hapus foto",
+        client.post("/anggota/1/hapus-foto",
+                    follow_redirects=False).status_code == 302)
+    conn_foto2 = sqlite3.connect(_BERKAS_SEMENTARA)
+    baris_kosong = conn_foto2.execute(
+        "SELECT foto FROM anggota WHERE id = 1").fetchone()
+    conn_foto2.close()
+    cek("kolom foto kosong setelah dihapus",
+        baris_kosong and baris_kosong[0] is None)
+    cek("ID Card tampil dengan placeholder bila foto kosong",
+        b"id-card-foto" in client.get("/kartu/1/id-card").data)
 
     cek("tambah kegiatan",
         client.post("/kegiatan/tambah", data={

@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS anggota (
     tahun_gabung INTEGER,
     status_keanggotaan TEXT NOT NULL DEFAULT 'aktif'
         CHECK (status_keanggotaan IN ('aktif', 'nonaktif')),
+    foto TEXT,
     dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

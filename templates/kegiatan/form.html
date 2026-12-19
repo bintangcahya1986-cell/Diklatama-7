@@ -1,0 +1,17 @@
+{# Form tambah/edit kegiatan: kerangka tahap struktur, field diisi tahap berikutnya. #}
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'edit' %}Ubah Kegiatan{% else %}Tambah Kegiatan{% endif %}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-4 page-title">
+    {% if mode == 'edit' %}Ubah Kegiatan{% else %}Tambah Kegiatan{% endif %}
+</h1>
+
+<div class="card">
+    <div class="card-body text-secondary">
+        Fitur ini akan segera tersedia: form kegiatan (nama, tanggal, lokasi, keterangan,
+        status) untuk mode {{ mode }}{% if kegiatan_id %} (kegiatan id {{ kegiatan_id }}){% endif %}.
+    </div>
+</div>
+{% endblock %}

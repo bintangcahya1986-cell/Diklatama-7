@@ -1,0 +1,279 @@
+/* Gaya khusus SIP-CBP KPP.
+   Tema warna: biru teknik (#1a4f8a), hitam, putih, dan abu-abu.
+   Ditumpangkan di atas Bootstrap 5 yang dimuat lewat CDN di base.html. */
+
+:root {
+    --sip-biru: #1a4f8a;      /* warna utama */
+    --sip-biru-tua: #12365f;  /* variasi gelap untuk sidebar/navbar */
+    --sip-hitam: #111418;
+    --sip-putih: #ffffff;
+    --sip-abu: #6c757d;
+    --sip-abu-muda: #f1f3f6;
+}
+
+body {
+    background-color: var(--sip-abu-muda);
+    color: var(--sip-hitam);
+    font-size: 0.95rem;
+}
+
+/* ===== Sidebar navigasi ===== */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 240px;
+    background-color: var(--sip-biru-tua);
+    color: var(--sip-putih);
+    display: flex;
+    flex-direction: column;
+    z-index: 1040;
+    transition: transform 0.2s ease;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem;
+    background-color: var(--sip-biru);
+}
+
+.sidebar-brand img {
+    background-color: var(--sip-putih);
+    border-radius: 6px;
+}
+
+.brand-title {
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.1;
+}
+
+.brand-subtitle {
+    font-size: 0.75rem;
+    color: #c9d4e2;
+}
+
+.sidebar-nav {
+    padding: 0.75rem 0.5rem;
+    overflow-y: auto;
+}
+
+.sidebar-section {
+    margin: 0.75rem 0.5rem 0.25rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9db1c7;
+}
+
+.nav-link-sidebar {
+    display: block;
+    padding: 0.55rem 0.75rem;
+    margin-bottom: 0.15rem;
+    color: #e6ecf3;
+    text-decoration: none;
+    border-radius: 0.35rem;
+    font-size: 0.925rem;
+}
+
+.nav-link-sidebar:hover,
+.nav-link-sidebar:focus {
+    background-color: var(--sip-biru);
+    color: var(--sip-putih);
+}
+
+/* Lapisan gelap di belakang sidebar saat terbuka pada layar kecil. */
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    z-index: 1035;
+}
+
+/* ===== Navbar atas ===== */
+.content-wrapper {
+    margin-left: 240px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-navbar {
+    background-color: var(--sip-biru);
+    color: var(--sip-putih);
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.navbar-app-name {
+    font-size: 0.85rem;
+    color: #dbe4ef;
+}
+
+.user-name {
+    font-size: 0.875rem;
+}
+
+.user-role {
+    color: #c9d4e2;
+}
+
+.btn-logout {
+    background-color: var(--sip-hitam);
+    color: var(--sip-putih);
+    border: 1px solid var(--sip-putih);
+}
+
+.btn-logout:hover {
+    background-color: #2a2f36;
+    color: var(--sip-putih);
+}
+
+/* ===== Judul halaman dan kartu ===== */
+.page-title {
+    color: var(--sip-biru);
+    font-weight: 700;
+}
+
+.stat-card {
+    border: none;
+    border-left: 4px solid var(--sip-biru);
+    border-radius: 0.5rem;
+    background-color: var(--sip-putih);
+}
+
+/* Varian warna kartu statistik: biru, hijau, cyan, dan merah. */
+.stat-card.stat-biru { border-left-color: #1a4f8a; }
+.stat-card.stat-hijau { border-left-color: #198754; }
+.stat-card.stat-cyan { border-left-color: #0dcaf0; }
+.stat-card.stat-merah { border-left-color: #dc3545; }
+
+/* Ikon statistik: lingkaran berwarna sesuai jenis kartu. */
+.stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.stat-icon-biru { background-color: #e7eff8; }
+.stat-icon-hijau { background-color: #e6f4ec; }
+.stat-icon-cyan { background-color: #e3f8fd; }
+.stat-icon-merah { background-color: #fbe9eb; }
+
+.stat-card .stat-label {
+    font-size: 0.8rem;
+    color: var(--sip-abu);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.stat-card .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--sip-hitam);
+}
+
+.card {
+    border: 1px solid #dde2e9;
+    border-radius: 0.5rem;
+    background-color: var(--sip-putih);
+}
+
+.card-header-sip {
+    background-color: var(--sip-abu-muda);
+    font-weight: 600;
+    color: var(--sip-biru-tua);
+}
+
+.table-compact th {
+    background-color: var(--sip-abu-muda);
+    color: var(--sip-biru-tua);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.table-compact td {
+    vertical-align: middle;
+    font-size: 0.9rem;
+}
+
+/* ===== Halaman login ===== */
+/* Latar gradient biru gelap agar tampilan login tidak datar. */
+.login-body {
+    background: linear-gradient(160deg, #12365f 0%, #1a4f8a 55%, #0e2440 100%);
+    min-height: 100vh;
+}
+
+.login-card {
+    border: none;
+    border-top: 4px solid var(--sip-biru);
+    border-radius: 0.5rem;
+}
+
+.login-logos img + img {
+    margin-left: 0.5rem;
+}
+
+.login-title {
+    color: var(--sip-biru);
+}
+
+/* Tombol utama mengikuti warna biru teknik. */
+.btn-primary {
+    --bs-btn-bg: var(--sip-biru);
+    --bs-btn-border-color: var(--sip-biru);
+    --bs-btn-hover-bg: var(--sip-biru-tua);
+    --bs-btn-hover-border-color: var(--sip-biru-tua);
+    --bs-btn-active-bg: var(--sip-biru-tua);
+    --bs-btn-active-border-color: var(--sip-biru-tua);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--sip-biru);
+    --bs-btn-border-color: var(--sip-biru);
+    --bs-btn-hover-bg: var(--sip-biru);
+    --bs-btn-hover-border-color: var(--sip-biru);
+}
+
+.alert-sm-compact {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+/* ===== Responsif: sidebar menutup dan menjadi laci di layar kecil ===== */
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .sidebar-backdrop.show {
+        display: block;
+    }
+
+    .content-wrapper {
+        margin-left: 0;
+    }
+
+    .navbar-app-name {
+        display: none; /* ruang navbar dipakai tombol menu dan nama user */
+    }
+}

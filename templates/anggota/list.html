@@ -1,0 +1,18 @@
+{# Daftar anggota: halaman kerangka tahap struktur, isi tabel pada tahap anggota. #}
+{% extends "base.html" %}
+
+{% block title %}Database Anggota{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0 page-title">Database Anggota</h1>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('anggota.tambah') }}">Tambah Anggota</a>
+</div>
+
+<div class="card">
+    <div class="card-body text-secondary">
+        Fitur ini akan segera tersedia: tabel daftar anggota dengan pencarian,
+        detail, ubah, dan hapus (diimplementasikan pada tahap manajemen anggota).
+    </div>
+</div>
+{% endblock %}

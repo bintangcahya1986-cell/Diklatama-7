@@ -1,0 +1,13 @@
+# Artefak lingkungan lokal
+__pycache__/
+*.pyc
+
+# Database SQLite dibuat otomatis saat aplikasi berjalan
+sip_cbp.db
+*.sqlite3
+
+# Hasil ekspor dan backup (folder tetap dijaga lewat .gitkeep)
+exports/*
+!exports/.gitkeep
+backups/*
+!backups/.gitkeep

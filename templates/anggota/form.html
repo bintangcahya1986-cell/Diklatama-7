@@ -1,0 +1,17 @@
+{# Form tambah/edit anggota: kerangka tahap struktur, field diisi tahap berikutnya. #}
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'edit' %}Ubah Anggota{% else %}Tambah Anggota{% endif %}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-4 page-title">
+    {% if mode == 'edit' %}Ubah Anggota{% else %}Tambah Anggota{% endif %}
+</h1>
+
+<div class="card">
+    <div class="card-body text-secondary">
+        Fitur ini akan segera tersedia: form data anggota (identitas, data pribadi,
+        jabatan, status keanggotaan) untuk mode {{ mode }}{% if anggota_id %} (anggota id {{ anggota_id }}){% endif %}.
+    </div>
+</div>
+{% endblock %}

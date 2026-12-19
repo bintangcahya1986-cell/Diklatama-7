@@ -1,0 +1,21 @@
+{# Detail satu anggota: kerangka tahap struktur, data dan riwayat diisi tahap berikutnya. #}
+{% extends "base.html" %}
+
+{% block title %}Detail Anggota{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0 page-title">Detail Anggota</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.qr', anggota_id=anggota_id) }}">QR Code</a>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.id_card', anggota_id=anggota_id) }}">ID Card</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body text-secondary">
+        Fitur ini akan segera tersedia: detail anggota (anggota id {{ anggota_id }})
+        beserta riwayat kehadiran dan tautan ubah data.
+    </div>
+</div>
+{% endblock %}

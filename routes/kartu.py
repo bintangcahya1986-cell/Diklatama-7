@@ -100,7 +100,7 @@ def unduh_pdf(anggota_id):
         "Mengunduh PDF ID Card {}".format(item["nomor_identitas"]),
     )
 
-    nama_file = "IDCard_{}.pdf".format(item["nomor_identitas"])
+    nama_file = "KartuPeserta_{}.pdf".format(item["nomor_identitas"])
     return send_file(
         pdf_buf,
         mimetype="application/pdf",

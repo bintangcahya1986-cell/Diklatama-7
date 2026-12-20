@@ -4,11 +4,11 @@
    Jenjang kaderisasi tidak ditampilkan. #}
 {% extends "base.html" %}
 
-{% block title %}Cetak ID Card{% endblock %}
+{% block title %}Cetak Kartu Peserta{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3 no-print">
-    <h1 class="h4 mb-0 page-title">ID Card &mdash; {{ anggota.nomor_identitas }}</h1>
+    <h1 class="h4 mb-0 page-title">Kartu Peserta &mdash; {{ anggota.nomor_identitas }}</h1>
     <div class="d-flex gap-2">
         <a class="btn btn-outline-secondary btn-sm"
            href="{{ url_for('admin.background') }}">Atur Background</a>
@@ -43,7 +43,7 @@
             <div class="idcard-org-wrap">
                 <div class="idcard-org-nama">CBP-KPP</div>
                 <div class="idcard-org-sub">DKAC Sugio</div>
-                <div class="idcard-org-judul">KARTU ANGGOTA</div>
+                <div class="idcard-org-judul">KARTU PESERTA</div>
             </div>
             <img src="{{ url_for('static', filename='img/logo_kpp.png') }}"
                  alt="Logo KPP" class="idcard-logo">
@@ -93,7 +93,7 @@
 
         {# 6 ── Footer #}
         <div class="idcard-footer">
-            Kartu ini berlaku selama status keanggotaan aktif &bull; CBP-KPP DKAC Sugio
+            Kartu ini berlaku selama masa kegiatan berlangsung &bull; CBP-KPP DKAC Sugio
         </div>
 
     </div>

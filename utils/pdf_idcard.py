@@ -244,7 +244,7 @@ def buat_pdf_idcard(item_anggota, token_nilai, path_foto=None,
     c.drawCentredString(tengah, base_teks - pt(7), "DKAC Sugio")
     c.setFont(FB, HDR_FONT_JDL)
     c.setFillColor(C_EMAS)
-    c.drawCentredString(tengah, base_teks - pt(14), "KARTU  ANGGOTA")
+    c.drawCentredString(tengah, base_teks - pt(14), "KARTU  PESERTA")
 
     # ══ 2. DIVIDER ATAS ═════════════════════════════════════
     div1_y = top(HDR_H + 1)
@@ -384,7 +384,7 @@ def buat_pdf_idcard(item_anggota, token_nilai, path_foto=None,
     c.setFillColor(C_HIJAU_TEKS)
     c.drawCentredString(
         tengah, pt(FTR_H / 2 - 2),
-        "Kartu ini berlaku selama status keanggotaan aktif  \u2022  CBP-KPP DKAC Sugio")
+                "Kartu ini berlaku selama masa kegiatan berlangsung  \u2022  CBP-KPP DKAC Sugio")
 
     c.save()
     buf.seek(0)

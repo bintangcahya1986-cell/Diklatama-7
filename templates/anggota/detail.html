@@ -8,8 +8,8 @@
     <h1 class="h4 mb-0 page-title">{{ anggota.nomor_identitas }} &mdash; {{ anggota.nama_lengkap }}</h1>
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.qr_view', anggota_id=anggota.id) }}">QR Code</a>
-        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.id_card', anggota_id=anggota.id) }}">ID Card</a>
-        <a class="btn btn-success btn-sm" href="{{ url_for('kartu.unduh_pdf', anggota_id=anggota.id) }}">&#128229; Download ID Card</a>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.id_card', anggota_id=anggota.id) }}">Kartu Peserta</a>
+        <a class="btn btn-success btn-sm" href="{{ url_for('kartu.unduh_pdf', anggota_id=anggota.id) }}">&#128229; Download Kartu Peserta</a>
         <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('laporan.ekspor_anggota', anggota_id=anggota.id) }}">Ekspor Riwayat</a>
         <a class="btn btn-outline-primary btn-sm" href="{{ url_for('anggota.edit', anggota_id=anggota.id) }}">Ubah Data</a>
     </div>

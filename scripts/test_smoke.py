@@ -521,7 +521,7 @@ def main():
     cek("content-type adalah application/pdf",
         "application/pdf" in hasil_pdf.content_type)
     cek("nama file mengandung nomor anggota",
-        "IDCard_" in hasil_pdf.headers.get("Content-Disposition", ""))
+        "KartuPeserta_" in hasil_pdf.headers.get("Content-Disposition", ""))
     cek("404 untuk anggota tidak ada",
         client.get("/kartu/9999/pdf").status_code == 404)
 

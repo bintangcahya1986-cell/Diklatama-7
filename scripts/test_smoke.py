@@ -472,6 +472,59 @@ def main():
     cek("dashboard terproteksi setelah logout",
         client.get("/dashboard", follow_redirects=False).status_code == 302)
 
+    # ===== Rundown =====
+    # Login ulang untuk uji rundown
+    login(client)
+    cek("halaman rundown tampil", client.get("/rundown/").status_code == 200)
+    cek("seed rundown: data 29 Des muncul",
+        b"29" in client.get("/rundown/").data or
+        b"Registrasi" in client.get("/rundown/").data)
+    cek("tambah rundown",
+        client.post("/rundown/tambah", data={
+            "tanggal": "2026-12-29", "waktu_mulai": "08:00",
+            "waktu_selesai": "09:00", "uraian": "Uji Tambah Rundown",
+            "keterangan": "Panitia", "urutan": "99",
+        }, follow_redirects=False).status_code == 302)
+    cek("rundown baru muncul di halaman",
+        b"Uji Tambah Rundown" in client.get("/rundown/").data)
+    # cari id rundown baru dari DB
+    conn_rd = sqlite3.connect(_BERKAS_SEMENTARA)
+    baris_rd = conn_rd.execute(
+        "SELECT id FROM rundown WHERE uraian = 'Uji Tambah Rundown'").fetchone()
+    conn_rd.close()
+    cek("rundown tersimpan di database", baris_rd is not None)
+    if baris_rd:
+        rd_id = baris_rd[0]
+        cek("form ubah rundown tampil",
+            client.get("/rundown/{}/edit".format(rd_id)).status_code == 200)
+        cek("ubah rundown",
+            client.post("/rundown/{}/edit".format(rd_id), data={
+                "tanggal": "2026-12-29", "waktu_mulai": "08:00",
+                "waktu_selesai": "09:30", "uraian": "Uji Ubah Rundown",
+                "keterangan": "ALL", "urutan": "99",
+            }, follow_redirects=False).status_code == 302)
+        cek("hapus rundown",
+            client.post("/rundown/{}/hapus".format(rd_id),
+                        follow_redirects=False).status_code == 302)
+        cek("rundown terhapus",
+            b"Uji Ubah Rundown" not in client.get("/rundown/").data)
+    cek("ekspor excel rundown",
+        client.get("/rundown/ekspor/excel").status_code == 200)
+
+    # ===== Download PDF ID Card =====
+    # Login ulang karena tadi logout
+    login(client)
+    hasil_pdf = client.get("/kartu/1/pdf")
+    cek("download PDF ID Card berhasil", hasil_pdf.status_code == 200)
+    cek("file PDF dimulai dengan header %PDF",
+        hasil_pdf.data[:4] == b"%PDF")
+    cek("content-type adalah application/pdf",
+        "application/pdf" in hasil_pdf.content_type)
+    cek("nama file mengandung nomor anggota",
+        "IDCard_" in hasil_pdf.headers.get("Content-Disposition", ""))
+    cek("404 untuk anggota tidak ada",
+        client.get("/kartu/9999/pdf").status_code == 404)
+
     print("")
     if GAGAL:
         print("UJI GAGAL: {}".format(", ".join(GAGAL)))

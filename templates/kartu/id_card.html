@@ -1,4 +1,4 @@
-{# ID Card CBP-KPP DKAC Sugio — B4 portrait (250×353 mm).
+{# ID Card CBP-KPP DKAC Sugio — B2 portrait (500×707 mm).
    Layout vertikal dari atas ke bawah:
    Header logo → Foto peserta → Nama → QR Code → Nomor & organisasi → Footer.
    Jenjang kaderisasi tidak ditampilkan. #}
@@ -14,6 +14,8 @@
            href="{{ url_for('admin.background') }}">Atur Background</a>
         <a class="btn btn-outline-secondary btn-sm"
            href="{{ url_for('anggota.detail', anggota_id=anggota.id) }}">Kembali</a>
+        <a class="btn btn-success btn-sm"
+           href="{{ url_for('kartu.unduh_pdf', anggota_id=anggota.id) }}">&#128229; Download PDF</a>
         <button class="btn btn-primary btn-sm" type="button"
                 onclick="window.print()">&#128424; Cetak</button>
     </div>

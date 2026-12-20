@@ -623,13 +623,13 @@ body {
     padding: 1rem 0 2rem;
 }
 
-/* Kartu utama: proporsional B4 portrait (250×353 mm)
-   Rasio 250:353 = ~0.708  →  layar: lebar 320px, tinggi 452px */
+/* Kartu utama: proporsional B2 portrait (500×707 mm)
+   Rasio 500:707 = ~0.707  →  layar: lebar 420px, tinggi 594px */
 .idcard {
     position: relative;
-    width: 320px;
-    height: 452px;
-    border-radius: 10px;
+    width: 420px;
+    height: 594px;
+    border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 8px 32px rgba(0,0,0,0.25);
     background-color: #fff;
@@ -675,12 +675,12 @@ body {
 }
 
 .idcard-logo {
-    width: 46px;
-    height: 46px;
+    width: 60px;
+    height: 60px;
     object-fit: contain;   /* rasio asli logo terjaga */
     background: rgba(255,255,255,0.95);
-    border-radius: 5px;
-    padding: 2px;
+    border-radius: 6px;
+    padding: 3px;
     flex-shrink: 0;
 }
 
@@ -690,7 +690,7 @@ body {
 }
 
 .idcard-org-nama {
-    font-size: 1.05rem;
+    font-size: 1.3rem;
     font-weight: 800;
     color: #fff;
     letter-spacing: 0.08em;
@@ -698,13 +698,13 @@ body {
 }
 
 .idcard-org-sub {
-    font-size: 0.68rem;
+    font-size: 0.85rem;
     color: #b8e0bc;
     letter-spacing: 0.04em;
 }
 
 .idcard-org-judul {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.14em;
     color: #f1c40f;
@@ -730,10 +730,10 @@ body {
 }
 
 .idcard-foto-wrap {
-    width: 100px;
-    height: 126px;      /* rasio 3:4 ≈ KTP/paspor */
-    border: 2px solid #d4aa00;
-    border-radius: 6px;
+    width: 130px;
+    height: 174px;      /* rasio 3:4 — pas foto 3×4 cm */
+    border: 3px solid #d4aa00;
+    border-radius: 8px;
     overflow: hidden;
     background: #f1f3f6;
     display: flex;
@@ -763,7 +763,7 @@ body {
 }
 
 .idcard-nama {
-    font-size: 0.92rem;
+    font-size: 1.15rem;
     font-weight: 700;
     color: #0a2a10;
     line-height: 1.25;
@@ -771,7 +771,7 @@ body {
 }
 
 .idcard-jabatan {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: #444;
     margin-top: 2px;
     line-height: 1.3;
@@ -789,20 +789,20 @@ body {
 }
 
 .idcard-qr {
-    width: 100px;
-    height: 100px;
-    border: 2px solid #d4aa00;
-    border-radius: 4px;
-    padding: 3px;
+    width: 130px;
+    height: 130px;
+    border: 3px solid #d4aa00;
+    border-radius: 6px;
+    padding: 4px;
     background: #fff;
     image-rendering: pixelated;
 }
 
 .idcard-qr-label {
-    font-size: 0.58rem;
+    font-size: 0.72rem;
     color: #666;
     text-align: center;
-    margin-top: 3px;
+    margin-top: 4px;
 }
 
 /* ── 5. Nomor anggota & identitas organisasi, tengah ── */
@@ -819,20 +819,20 @@ body {
 }
 
 .idcard-nomor {
-    font-size: 0.82rem;
+    font-size: 1rem;
     font-weight: 800;
     color: #1b6b2c;
     letter-spacing: 0.06em;
 }
 
 .idcard-ranting {
-    font-size: 0.7rem;
+    font-size: 0.85rem;
     color: #444;
     line-height: 1.3;
 }
 
 .idcard-org-kecil {
-    font-size: 0.65rem;
+    font-size: 0.78rem;
     color: #666;
     margin-top: 2px;
 }
@@ -976,6 +976,11 @@ body {
    CETAK ID CARD
    ============================================================ */
 @media print {
+    @page {
+        size: 500mm 707mm portrait;
+        margin: 0;
+    }
+
     body { background: var(--sip-putih); }
 
     .sidebar,
@@ -989,30 +994,39 @@ body {
     .content-wrapper { margin-left: 0; }
     main.container-fluid { padding: 0 !important; }
 
-    /* Kartu dicetak ukuran B4 portrait */
+    /* Kartu dicetak ukuran B2 portrait (500×707 mm) */
     .idcard-wrap { padding: 0; }
     .idcard {
-        width: 250mm;
-        height: 353mm;
+        width: 500mm;
+        height: 707mm;
         box-shadow: none;
         border-radius: 0;
         page-break-inside: avoid;
     }
 
-    .idcard-logo      { width: 20mm; height: 20mm; }
-    .idcard-foto-wrap { width: 50mm; height: 63mm; }
-    .idcard-qr        { width: 50mm; height: 50mm; }
+    /* Skala elemen: B2 = 2× B4, semua ukuran dikali ~2 */
+    .idcard-logo      { width: 40mm;  height: 40mm; }
+    /* Foto tetap 3×4 cm = 30×40 mm sesuai standar pas foto */
+    .idcard-foto-wrap { width: 30mm;  height: 40mm; }
+    .idcard-qr        { width: 100mm; height: 100mm; }
 
-    .idcard-org-nama  { font-size: 5mm; }
-    .idcard-org-sub   { font-size: 3mm; }
-    .idcard-org-judul { font-size: 2.6mm; }
-    .idcard-nama      { font-size: 4.5mm; }
-    .idcard-jabatan   { font-size: 3mm; }
-    .idcard-nomor     { font-size: 3.5mm; }
+    .idcard-header { padding: 20px 28px 16px; gap: 12px; }
+    .idcard-foto-area { padding: 20px 0 12px; }
+    .idcard-nama-area { padding: 12px 32px 8px; }
+    .idcard-qr-area   { padding: 16px 0 12px; }
+    .idcard-info-area { padding: 12px 28px; }
+    .idcard-footer    { padding: 10px 28px; }
+
+    .idcard-org-nama  { font-size: 10mm; }
+    .idcard-org-sub   { font-size: 6mm; }
+    .idcard-org-judul { font-size: 5mm; }
+    .idcard-nama      { font-size: 9mm; }
+    .idcard-jabatan   { font-size: 6mm; }
+    .idcard-nomor     { font-size: 7mm; }
     .idcard-ranting,
-    .idcard-org-kecil { font-size: 2.8mm; }
-    .idcard-qr-label  { font-size: 2.4mm; }
-    .idcard-footer    { font-size: 2.2mm; }
+    .idcard-org-kecil { font-size: 5.5mm; }
+    .idcard-qr-label  { font-size: 4.5mm; margin-top: 6px; }
+    .idcard-footer    { font-size: 4mm; }
 }
 
 /* ============================================================

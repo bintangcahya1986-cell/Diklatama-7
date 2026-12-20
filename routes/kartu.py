@@ -1,6 +1,6 @@
 """Blueprint kartu: QR code anggota dan cetak ID Card permanen."""
 from flask import (Blueprint, abort, flash, redirect, render_template,
-                   request, session, url_for)
+                   request, send_file, session, url_for)
 
 from models import aktivitas, anggota, qr_token
 from utils.auth import login_required
@@ -65,3 +65,45 @@ def terbitkan_ulang(anggota_id):
     )
     flash("Token QR baru berhasil diterbitkan; kartu lama tidak berlaku.", "success")
     return redirect(url_for("kartu.qr_view", anggota_id=anggota_id))
+
+
+@bp.route("/<int:anggota_id>/pdf")
+@login_required
+def unduh_pdf(anggota_id):
+    """Menghasilkan dan mengunduh ID Card sebagai PDF B2 portrait.
+
+    Token QR tidak diperbarui — menggunakan token aktif yang sudah ada.
+    Data anggota diambil dari database pada saat request sehingga selalu terkini.
+    """
+    item = anggota.get_anggota_by_id(anggota_id)
+    if item is None:
+        abort(404)
+
+    # Ambil token aktif; terbitkan baru hanya bila belum ada (tidak mengubah yang ada)
+    token = qr_token.get_token_aktif_by_anggota(anggota_id)
+    if token is None:
+        nilai = qr.issue_token(anggota_id, diterbitkan_oleh=session.get("user_id"))
+        token = qr_token.get_token_aktif_by_anggota(anggota_id) or {"token": nilai}
+
+    from models.settings import get_bg_idcard
+    from utils.pdf_idcard import buat_pdf_idcard
+
+    pdf_buf = buat_pdf_idcard(
+        item,
+        token_nilai=token["token"],
+        path_foto=item["foto"],
+        path_background=get_bg_idcard(),
+    )
+
+    aktivitas.log_aktivitas(
+        session["user_id"], "unduh_pdf_idcard",
+        "Mengunduh PDF ID Card {}".format(item["nomor_identitas"]),
+    )
+
+    nama_file = "IDCard_{}.pdf".format(item["nomor_identitas"])
+    return send_file(
+        pdf_buf,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=nama_file,
+    )

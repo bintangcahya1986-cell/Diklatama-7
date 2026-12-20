@@ -59,6 +59,7 @@
                     <td class="text-end">
                         <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.qr_view', anggota_id=item.id) }}">QR</a>
                         <a class="btn btn-outline-primary btn-sm" href="{{ url_for('kartu.id_card', anggota_id=item.id) }}">ID Card</a>
+                <a class="btn btn-success btn-sm" href="{{ url_for('kartu.unduh_pdf', anggota_id=item.id) }}">&#128229; PDF</a>
                         <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anggota.edit', anggota_id=item.id) }}">Ubah</a>
                         <form class="d-inline" method="post"
                               action="{{ url_for('anggota.hapus', anggota_id=item.id) }}"

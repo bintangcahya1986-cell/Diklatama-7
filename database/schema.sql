@@ -107,17 +107,18 @@ CREATE TABLE IF NOT EXISTS settings (
 CREATE TABLE IF NOT EXISTS rundown (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     tanggal DATE NOT NULL,
-    waktu_mulai TEXT,          -- format HH:MM atau teks bebas seperti "09:00–Selesai"
+    waktu_mulai TEXT,
     waktu_selesai TEXT,
     uraian TEXT NOT NULL,
     keterangan TEXT,
-    urutan INTEGER DEFAULT 0,  -- urutan manual dalam satu hari bila diperlukan
+    urutan INTEGER DEFAULT 0,
     dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     dibuat_oleh INTEGER,
     FOREIGN KEY (dibuat_oleh) REFERENCES users(id)
 );
 
 -- Jejak aktivitas pengguna untuk kebutuhan audit dan dashboard.
+CREATE TABLE IF NOT EXISTS aktivitas_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER,
     aktivitas TEXT NOT NULL,

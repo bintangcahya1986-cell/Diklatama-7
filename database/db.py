@@ -128,6 +128,34 @@ def init_db():
             "CREATE INDEX IF NOT EXISTS presensi_materi_idx "
             "ON presensi(materi_id)"
         )
+        # Buat tabel rundown bila belum ada.
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS rundown (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tanggal DATE NOT NULL,
+                waktu_mulai TEXT,
+                waktu_selesai TEXT,
+                uraian TEXT NOT NULL,
+                keterangan TEXT,
+                urutan INTEGER DEFAULT 0,
+                dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                dibuat_oleh INTEGER,
+                FOREIGN KEY (dibuat_oleh) REFERENCES users(id)
+            )
+        """)
+
+        # Buat tabel settings bila belum ada (tidak di schema karena
+        # schema sudah dijalankan via executescript di atas).
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY NOT NULL,
+                value TEXT,
+                diperbarui_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                diperbarui_oleh INTEGER,
+                FOREIGN KEY (diperbarui_oleh) REFERENCES users(id)
+            )
+        """)
+
         conn.commit()
     finally:
         conn.close()

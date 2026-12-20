@@ -1,19 +1,54 @@
-"""Blueprint admin: manajemen pengguna dan backup database SQLite."""
+"""Blueprint admin: manajemen pengguna, background ID Card, dan backup database."""
 import os
 import shutil
 from datetime import datetime
 
 from flask import (Blueprint, abort, flash, redirect, render_template,
                    request, session, send_file, url_for)
+from werkzeug.utils import secure_filename
 
 from config import Config
-from models import aktivitas, user
-from utils.auth import admin_required
+from models import aktivitas, settings as settings_model, user
+from utils.auth import admin_required, login_required
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
-# Jumlah user minimal agar aplikasi tidak kehilangan semua admin.
 PERAN_TERSEDIA = ["admin", "panitia"]
+
+
+# ──────────────────────────────────────────────
+# Helper: upload background
+# ──────────────────────────────────────────────
+def _bg_ekstensi_valid(nama):
+    ext = nama.rsplit(".", 1)[-1].lower() if "." in nama else ""
+    return ext in Config.BG_EKSTENSI
+
+
+def _simpan_background(file_obj):
+    """Validasi dan simpan file background; return (path_relatif, error)."""
+    if not file_obj or file_obj.filename == "":
+        return None, "Tidak ada file dipilih."
+    nama_aman = secure_filename(file_obj.filename)
+    if not _bg_ekstensi_valid(nama_aman):
+        return None, "Format tidak didukung. Gunakan JPG, PNG, atau WebP."
+    data = file_obj.read()
+    if len(data) > Config.BG_MAKS_BYTES:
+        return None, "File terlalu besar. Maksimal 10 MB."
+    os.makedirs(Config.BG_FOLDER, exist_ok=True)
+    # Nama tetap "idcard_bg.<ext>" — hanya satu background aktif di disk.
+    ext = nama_aman.rsplit(".", 1)[-1].lower()
+    nama_file = "idcard_bg.{}".format(ext)
+    # Hapus background lama (berbeda ekstensi) bila ada.
+    for lama in os.listdir(Config.BG_FOLDER):
+        if lama.startswith("idcard_bg."):
+            try:
+                os.remove(os.path.join(Config.BG_FOLDER, lama))
+            except OSError:
+                pass
+    path_disk = os.path.join(Config.BG_FOLDER, nama_file)
+    with open(path_disk, "wb") as f:
+        f.write(data)
+    return "uploads/background/{}".format(nama_file), None
 
 
 @bp.route("/users")
@@ -151,3 +186,87 @@ def backup_unduh(nama):
     if not os.path.isfile(path):
         abort(404)
     return send_file(path, as_attachment=True, download_name=nama)
+
+
+# ──────────────────────────────────────────────
+# Background ID Card
+# ──────────────────────────────────────────────
+@bp.route("/background")
+@login_required
+def background():
+    """Halaman pengaturan background ID Card."""
+    bg_aktif = settings_model.get_bg_idcard()
+    # Daftar background yang tersimpan di folder.
+    daftar = []
+    if os.path.isdir(Config.BG_FOLDER):
+        for nama in sorted(os.listdir(Config.BG_FOLDER)):
+            if any(nama.lower().endswith(e) for e in Config.BG_EKSTENSI):
+                daftar.append({
+                    "nama": nama,
+                    "path": "uploads/background/{}".format(nama),
+                    "aktif": bg_aktif == "uploads/background/{}".format(nama),
+                    "ukuran_kb": round(
+                        os.path.getsize(os.path.join(Config.BG_FOLDER, nama)) / 1024, 1),
+                })
+    return render_template("admin/background.html",
+                           bg_aktif=bg_aktif, daftar=daftar)
+
+
+@bp.route("/background/upload", methods=("POST",))
+@login_required
+def background_upload():
+    """Upload background baru dan langsung aktifkan."""
+    path, err = _simpan_background(request.files.get("background"))
+    if err:
+        flash(err, "error")
+    else:
+        settings_model.set_setting(
+            settings_model.KEY_BG_IDCARD, path, session["user_id"])
+        aktivitas.log_aktivitas(
+            session["user_id"], "ubah_background",
+            "Mengunggah background ID Card: {}".format(path))
+        flash("Background berhasil diunggah dan diaktifkan.", "success")
+    return redirect(url_for("admin.background"))
+
+
+@bp.route("/background/aktifkan", methods=("POST",))
+@login_required
+def background_aktifkan():
+    """Mengaktifkan background dari daftar yang sudah ada di folder."""
+    path = request.form.get("path", "").strip()
+    # Validasi: path hanya boleh di dalam uploads/background/.
+    if not path.startswith("uploads/background/") or ".." in path:
+        abort(400)
+    full = os.path.join(Config.BG_FOLDER, os.path.basename(path))
+    if not os.path.isfile(full):
+        abort(404)
+    settings_model.set_setting(
+        settings_model.KEY_BG_IDCARD, path, session["user_id"])
+    aktivitas.log_aktivitas(
+        session["user_id"], "aktifkan_background",
+        "Mengaktifkan background: {}".format(path))
+    flash("Background berhasil diaktifkan.", "success")
+    return redirect(url_for("admin.background"))
+
+
+@bp.route("/background/hapus", methods=("POST",))
+@login_required
+def background_hapus():
+    """Menghapus background; bila yang dihapus sedang aktif, setting dikosongkan."""
+    path = request.form.get("path", "").strip()
+    if not path.startswith("uploads/background/") or ".." in path:
+        abort(400)
+    full = os.path.join(Config.BG_FOLDER, os.path.basename(path))
+    try:
+        if os.path.isfile(full):
+            os.remove(full)
+    except OSError:
+        pass
+    if settings_model.get_bg_idcard() == path:
+        settings_model.set_setting(
+            settings_model.KEY_BG_IDCARD, None, session["user_id"])
+    aktivitas.log_aktivitas(
+        session["user_id"], "hapus_background",
+        "Menghapus background: {}".format(path))
+    flash("Background berhasil dihapus.", "success")
+    return redirect(url_for("admin.background"))

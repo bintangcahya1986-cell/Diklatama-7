@@ -152,20 +152,241 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<!-- Modal crop foto 3×4 -->
+<div class="modal fade" id="cropModal" tabindex="-1" aria-labelledby="cropModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cropModalLabel">Sesuaikan Foto (rasio 3×4)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                        aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body crop-modal-body">
+                <p class="text-secondary small mb-1">
+                    Seret dan ubah area seleksi (kotak emas) hingga wajah berada di tengah.
+                </p>
+                <canvas id="cropCanvas"></canvas>
+                <div class="crop-preview-wrap">
+                    <div>
+                        <div class="form-label small">Pratinjau (3×4):</div>
+                        <div class="crop-preview-box">
+                            <img id="cropPratinjau" src="" alt="Pratinjau">
+                        </div>
+                    </div>
+                    <div class="text-secondary small" style="max-width:200px">
+                        Foto akan disimpan dengan rasio <strong>3:4</strong>
+                        (standar pas foto 3×4 cm). Sesuaikan agar wajah
+                        terlihat jelas dan tidak terpotong.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary"
+                        id="tombolTerapkan">Terapkan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
-/* Pratinjau foto sebelum submit. */
-document.getElementById('foto').addEventListener('change', function () {
-    var file = this.files[0];
-    var preview = document.getElementById('fotoPreview');
+(function () {
+    'use strict';
+    // ── Konfigurasi crop ──────────────────────────────────
+    var RASIO_W = 3, RASIO_H = 4;   // pas foto 3×4
+    var UKURAN_SIMPAN_W = 300, UKURAN_SIMPAN_H = 400;  // piksel output
+
+    var inputFoto   = document.getElementById('foto');
+    var preview     = document.getElementById('fotoPreview');
     var placeholder = document.getElementById('fotoPlaceholder');
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function (e) {
-        preview.src = e.target.result;
-        preview.classList.remove('d-none');
-        if (placeholder) placeholder.classList.add('d-none');
-    };
-    reader.readAsDataURL(file);
-});
+    var canvas      = document.getElementById('cropCanvas');
+    var ctx         = canvas.getContext('2d');
+    var pratinjau   = document.getElementById('cropPratinjau');
+    var tombolTerapkan = document.getElementById('tombolTerapkan');
+    var cropModalEl = document.getElementById('cropModal');
+    var cropModal   = new bootstrap.Modal(cropModalEl);
+
+    var img     = new Image();
+    var sel     = { x: 0, y: 0, w: 0, h: 0 };
+    var drag    = null;   // { mode, ox, oy, sx, sy, sw, sh }
+    var skala   = 1;      // canvas pixels / image pixels
+
+    // ── Buka modal saat file dipilih ───────────────────────
+    inputFoto.addEventListener('change', function () {
+        var file = this.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            img.onload = function () {
+                muatCanvas();
+                cropModal.show();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    function muatCanvas() {
+        var maxLebar = Math.min(680, window.innerWidth - 80);
+        skala = Math.min(1, maxLebar / img.naturalWidth);
+        canvas.width  = Math.round(img.naturalWidth  * skala);
+        canvas.height = Math.round(img.naturalHeight * skala);
+
+        // Seleksi awal: kotak 3:4 di tengah
+        var sh = Math.min(canvas.height, canvas.width * RASIO_H / RASIO_W);
+        var sw = sh * RASIO_W / RASIO_H;
+        sel = {
+            x: Math.round((canvas.width  - sw) / 2),
+            y: Math.round((canvas.height - sh) / 2),
+            w: Math.round(sw),
+            h: Math.round(sh),
+        };
+        gambar();
+    }
+
+    function gambar() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // Overlay gelap di luar seleksi
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(sel.x, sel.y, sel.w, sel.h);
+        ctx.drawImage(img,
+            sel.x / skala, sel.y / skala, sel.w / skala, sel.h / skala,
+            sel.x, sel.y, sel.w, sel.h);
+
+        // Border seleksi emas
+        ctx.strokeStyle = '#d4aa00';
+        ctx.lineWidth   = 2;
+        ctx.strokeRect(sel.x + 1, sel.y + 1, sel.w - 2, sel.h - 2);
+
+        // Handle pojok
+        var hp = 8;
+        ctx.fillStyle = '#d4aa00';
+        [[sel.x, sel.y], [sel.x + sel.w, sel.y],
+         [sel.x, sel.y + sel.h], [sel.x + sel.w, sel.y + sel.h]].forEach(function (p) {
+            ctx.fillRect(p[0] - hp/2, p[1] - hp/2, hp, hp);
+        });
+
+        perbaruiPratinjau();
+    }
+
+    function perbaruiPratinjau() {
+        var c2 = document.createElement('canvas');
+        c2.width  = UKURAN_SIMPAN_W;
+        c2.height = UKURAN_SIMPAN_H;
+        c2.getContext('2d').drawImage(img,
+            sel.x / skala, sel.y / skala, sel.w / skala, sel.h / skala,
+            0, 0, UKURAN_SIMPAN_W, UKURAN_SIMPAN_H);
+        pratinjau.src = c2.toDataURL('image/jpeg', 0.92);
+    }
+
+    // ── Drag interaksi (mouse + sentuh) ───────────────────
+    function posisi(e) {
+        var r = canvas.getBoundingClientRect();
+        var src = e.touches ? e.touches[0] : e;
+        return { x: src.clientX - r.left, y: src.clientY - r.top };
+    }
+
+    function hitungHandle(px, py) {
+        var hp = 12;
+        var pojok = [
+            { id: 'tl', x: sel.x, y: sel.y },
+            { id: 'tr', x: sel.x + sel.w, y: sel.y },
+            { id: 'bl', x: sel.x, y: sel.y + sel.h },
+            { id: 'br', x: sel.x + sel.w, y: sel.y + sel.h },
+        ];
+        for (var i = 0; i < pojok.length; i++) {
+            if (Math.abs(px - pojok[i].x) < hp && Math.abs(py - pojok[i].y) < hp)
+                return pojok[i].id;
+        }
+        if (px > sel.x && px < sel.x + sel.w && py > sel.y && py < sel.y + sel.h)
+            return 'move';
+        return null;
+    }
+
+    function mulaiDrag(e) {
+        e.preventDefault();
+        var p = posisi(e);
+        var mode = hitungHandle(p.x, p.y);
+        if (!mode) return;
+        drag = { mode: mode, ox: p.x, oy: p.y,
+                 sx: sel.x, sy: sel.y, sw: sel.w, sh: sel.h };
+    }
+
+    function gerak(e) {
+        if (!drag) return;
+        e.preventDefault();
+        var p = posisi(e);
+        var dx = p.x - drag.ox, dy = p.y - drag.oy;
+        var nx = drag.sx, ny = drag.sy, nw = drag.sw, nh = drag.sh;
+
+        if (drag.mode === 'move') {
+            nx = Math.max(0, Math.min(canvas.width  - nw, drag.sx + dx));
+            ny = Math.max(0, Math.min(canvas.height - nh, drag.sy + dy));
+        } else {
+            // Resize sambil menjaga rasio 3:4
+            var sisi = Math.abs(dx) > Math.abs(dy) ? Math.abs(dx) : Math.abs(dy);
+            if (drag.mode === 'br') {
+                nw = Math.max(30, drag.sw + sisi * Math.sign(dx));
+            } else if (drag.mode === 'bl') {
+                nw = Math.max(30, drag.sw - sisi * Math.sign(dx));
+                nx = drag.sx + drag.sw - nw;
+            } else if (drag.mode === 'tr') {
+                nw = Math.max(30, drag.sw + sisi * Math.sign(dx));
+            } else { // tl
+                nw = Math.max(30, drag.sw - sisi * Math.sign(dx));
+                nx = drag.sx + drag.sw - nw;
+            }
+            nh = nw * RASIO_H / RASIO_W;
+            if (drag.mode === 'tr' || drag.mode === 'tl')
+                ny = drag.sy + drag.sh - nh;
+            // Batasi agar tidak keluar kanvas
+            if (nx < 0) { nx = 0; }
+            if (ny < 0) { ny = 0; }
+            if (nx + nw > canvas.width)  { nw = canvas.width  - nx; nh = nw * RASIO_H / RASIO_W; }
+            if (ny + nh > canvas.height) { nh = canvas.height - ny; nw = nh * RASIO_W / RASIO_H; }
+        }
+        sel = { x: Math.round(nx), y: Math.round(ny),
+                w: Math.round(nw), h: Math.round(nh) };
+        gambar();
+    }
+
+    function selesaiDrag() { drag = null; }
+
+    canvas.addEventListener('mousedown',  mulaiDrag);
+    canvas.addEventListener('mousemove',  gerak);
+    canvas.addEventListener('mouseup',    selesaiDrag);
+    canvas.addEventListener('mouseleave', selesaiDrag);
+    canvas.addEventListener('touchstart', mulaiDrag, { passive: false });
+    canvas.addEventListener('touchmove',  gerak,     { passive: false });
+    canvas.addEventListener('touchend',   selesaiDrag);
+
+    // ── Terapkan: ganti input file dengan hasil crop ──────
+    tombolTerapkan.addEventListener('click', function () {
+        var c3 = document.createElement('canvas');
+        c3.width  = UKURAN_SIMPAN_W;
+        c3.height = UKURAN_SIMPAN_H;
+        c3.getContext('2d').drawImage(img,
+            sel.x / skala, sel.y / skala, sel.w / skala, sel.h / skala,
+            0, 0, UKURAN_SIMPAN_W, UKURAN_SIMPAN_H);
+
+        c3.toBlob(function (blob) {
+            var dt  = new DataTransfer();
+            dt.items.add(new File([blob], 'foto_crop.jpg', { type: 'image/jpeg' }));
+            inputFoto.files = dt.files;
+
+            // Tampilkan pratinjau di form
+            preview.src = c3.toDataURL('image/jpeg', 0.92);
+            preview.classList.remove('d-none');
+            if (placeholder) placeholder.classList.add('d-none');
+
+            cropModal.hide();
+        }, 'image/jpeg', 0.92);
+    });
+})();
 </script>
 {% endblock %}

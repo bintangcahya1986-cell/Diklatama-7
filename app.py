@@ -7,9 +7,27 @@ mendaftarkan seluruh blueprint, menyiapkan database, dan mengisi data awal.
 from config import Config
 from database.db import init_app, init_db
 from database.seed import seed_data
+from database.seed_rundown import seed_rundown
 from flask import render_template
 from routes import (admin, anggota, auth, dashboard, kartu, kegiatan,
-                    laporan, materi, presensi)
+                    laporan, materi, presensi, rundown)
+
+
+def _format_wib(nilai):
+    """Filter Jinja2: format timestamp DB sebagai 'DD-MM-YYYY HH:MM:SS WIB'."""
+    if not nilai:
+        return "-"
+    teks = str(nilai)
+    # Ambil bagian YYYY-MM-DD HH:MM:SS saja.
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S",
+                "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            from datetime import datetime
+            dt = datetime.strptime(teks[:19], fmt[:len(teks[:19])])
+            return dt.strftime("%d-%m-%Y %H:%M:%S") + " WIB"
+        except ValueError:
+            continue
+    return teks
 
 
 def create_app():
@@ -24,10 +42,15 @@ def create_app():
     with app.app_context():
         init_db()
         seed_data()
+        seed_rundown()
+
+    # Daftarkan filter Jinja2 format waktu WIB.
+    app.jinja_env.filters["wib"] = _format_wib
 
     # Daftarkan seluruh blueprint agar aplikasi jalan tanpa error sejak tahap awal.
     for blueprint in (auth.bp, dashboard.bp, anggota.bp, kartu.bp,
-                     kegiatan.bp, materi.bp, presensi.bp, laporan.bp, admin.bp):
+                     kegiatan.bp, materi.bp, presensi.bp, laporan.bp,
+                     rundown.bp, admin.bp):
         app.register_blueprint(blueprint)
 
     # Halaman offline PWA: disajikan service worker saat jaringan tidak tersedia.

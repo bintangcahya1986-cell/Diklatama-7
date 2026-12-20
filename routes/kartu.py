@@ -41,12 +41,14 @@ def qr_png(anggota_id):
 @bp.route("/<int:anggota_id>/id-card")
 @login_required
 def id_card(anggota_id):
-    """Pratinjau ID Card anggota siap cetak berisi QR Code token aktif."""
+    """Pratinjau ID Card anggota: foto + QR Code + background dari settings."""
     item = anggota.get_anggota_by_id(anggota_id)
     if item is None:
         abort(404)
     _pastikan_token(anggota_id)
-    return render_template("kartu/id_card.html", anggota=item)
+    from models.settings import get_bg_idcard
+    bg = get_bg_idcard()
+    return render_template("kartu/id_card.html", anggota=item, bg_idcard=bg)
 
 
 @bp.route("/<int:anggota_id>/terbitkan-ulang", methods=("POST",))

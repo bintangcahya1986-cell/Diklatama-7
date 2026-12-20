@@ -1,0 +1,78 @@
+{# Halaman rundown DIKLATAMA VII: jadwal per hari, tabel waktu–uraian–keterangan. #}
+{% extends "base.html" %}
+
+{% block title %}Rundown Kegiatan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h4 mb-0 page-title">Rundown DIKLATAMA VII</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-success btn-sm"
+           href="{{ url_for('rundown.ekspor_excel') }}">&#128229; Ekspor Excel</a>
+        <button class="btn btn-outline-secondary btn-sm no-print"
+                onclick="window.print()">&#128424; Cetak</button>
+        <a class="btn btn-primary btn-sm no-print"
+           href="{{ url_for('rundown.tambah') }}">&#43; Tambah</a>
+    </div>
+</div>
+
+{% if not kelompok %}
+<div class="card">
+    <div class="card-body text-secondary text-center py-4">
+        Belum ada jadwal rundown. Klik <strong>Tambah</strong> untuk menambahkan.
+    </div>
+</div>
+{% endif %}
+
+{% for grp in kelompok %}
+<div class="card mb-4 rundown-card">
+    {# Header hari #}
+    <div class="card-header rundown-hari-header">
+        <span class="rundown-hari-label">{{ grp.label }}</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-compact rundown-tabel mb-0">
+            <thead>
+                <tr>
+                    <th class="col-no">No</th>
+                    <th class="col-waktu">Waktu</th>
+                    <th class="col-uraian">Uraian Kegiatan</th>
+                    <th class="col-ket">Keterangan</th>
+                    <th class="col-aksi no-print">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for brs in grp.baris %}
+                <tr>
+                    <td class="text-center">{{ loop.index }}</td>
+                    <td class="rundown-waktu">
+                        {% if brs.waktu_mulai %}
+                        {{ brs.waktu_mulai }}{% if brs.waktu_selesai %}–{{ brs.waktu_selesai }}{% endif %}
+                        {% else %}
+                        <span class="text-secondary">—</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ brs.uraian }}</td>
+                    <td>
+                        {% if brs.keterangan %}
+                        <span class="badge rundown-badge-ket">{{ brs.keterangan }}</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="no-print text-end">
+                        <a class="btn btn-outline-secondary btn-sm"
+                           href="{{ url_for('rundown.edit', rundown_id=brs.id) }}">Ubah</a>
+                        <form class="d-inline" method="post"
+                              action="{{ url_for('rundown.hapus', rundown_id=brs.id) }}"
+                              onsubmit="return confirm('Hapus baris ini?');">
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

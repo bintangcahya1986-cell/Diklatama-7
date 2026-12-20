@@ -46,6 +46,10 @@
                href="{{ url_for('anggota.list_anggota') }}">
                 <span class="nav-ikon">&#128101;</span> Anggota
             </a>
+            <a class="nav-link-sidebar {% if request.blueprint == 'rundown' %}aktif{% endif %}"
+               href="{{ url_for('rundown.index') }}">
+                <span class="nav-ikon">&#128203;</span> Rundown
+            </a>
             <a class="nav-link-sidebar {% if request.blueprint == 'kegiatan' or request.blueprint == 'materi' %}aktif{% endif %}"
                href="{{ url_for('kegiatan.list_kegiatan') }}">
                 <span class="nav-ikon">&#128197;</span> Kegiatan
@@ -67,6 +71,10 @@
             <a class="nav-link-sidebar {% if request.endpoint == 'admin.backup' %}aktif{% endif %}"
                href="{{ url_for('admin.backup') }}">
                 <span class="nav-ikon">&#128190;</span> Backup
+            </a>
+            <a class="nav-link-sidebar {% if request.blueprint == 'admin' and 'background' in request.endpoint %}aktif{% endif %}"
+               href="{{ url_for('admin.background') }}">
+                <span class="nav-ikon">&#127912;</span> Background ID Card
             </a>
             {% endif %}
         </nav>

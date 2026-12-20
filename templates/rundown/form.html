@@ -1,0 +1,69 @@
+{# Form tambah/ubah satu baris rundown. #}
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'edit' %}Ubah Rundown{% else %}Tambah Rundown{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0 page-title">
+        {% if mode == 'edit' %}Ubah Baris Rundown{% else %}Tambah Baris Rundown{% endif %}
+    </h1>
+    <a class="btn btn-outline-secondary btn-sm"
+       href="{{ url_for('rundown.index') }}">Kembali</a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <form method="post"
+              action="{% if mode == 'edit' %}{{ url_for('rundown.edit', rundown_id=rundown_id) }}{% else %}{{ url_for('rundown.tambah') }}{% endif %}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="tanggal">Tanggal *</label>
+                    <input class="form-control" type="date" id="tanggal" name="tanggal"
+                           value="{{ data.tanggal or '' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="waktu_mulai">Waktu Mulai</label>
+                    <input class="form-control" type="text" id="waktu_mulai" name="waktu_mulai"
+                           value="{{ data.waktu_mulai or '' }}"
+                           placeholder="HH:MM atau 09:00–Selesai">
+                    <div class="form-text">Boleh diisi teks bebas, mis. "09:00–Selesai".</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="waktu_selesai">Waktu Selesai</label>
+                    <input class="form-control" type="text" id="waktu_selesai" name="waktu_selesai"
+                           value="{{ data.waktu_selesai or '' }}"
+                           placeholder="HH:MM">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="uraian">Uraian Kegiatan *</label>
+                    <input class="form-control" type="text" id="uraian" name="uraian"
+                           value="{{ data.uraian or '' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="keterangan">Keterangan</label>
+                    <input class="form-control" type="text" id="keterangan" name="keterangan"
+                           value="{{ data.keterangan or '' }}"
+                           placeholder="Panitia / Narasumber / ALL / DKC">
+                    <div class="form-text">Contoh: Panitia, Narasumber, ALL, DKC.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="urutan">Urutan (opsional)</label>
+                    <input class="form-control" type="number" id="urutan" name="urutan"
+                           min="0" value="{{ data.urutan or 0 }}">
+                    <div class="form-text">Angka kecil tampil lebih dulu dalam satu hari.</div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Simpan</button>
+                <a class="btn btn-outline-secondary"
+                   href="{{ url_for('rundown.index') }}">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

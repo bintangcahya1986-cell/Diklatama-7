@@ -1,0 +1,114 @@
+{# Pengaturan background ID Card: upload, pratinjau, aktifkan, hapus. #}
+{% extends "base.html" %}
+
+{% block title %}Background ID Card{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0 page-title">Background ID Card</h1>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin.users') }}">Kelola User</a>
+</div>
+
+<div class="row g-3">
+    {# Panel kiri: upload background baru #}
+    <div class="col-lg-5">
+        <div class="card mb-3">
+            <div class="card-header card-header-sip">Upload Background Baru</div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data"
+                      action="{{ url_for('admin.background_upload') }}">
+                    <div class="mb-3">
+                        <label class="form-label" for="background">File gambar *</label>
+                        <input class="form-control" type="file" id="background"
+                               name="background" accept=".jpg,.jpeg,.png,.webp" required>
+                        <div class="form-text">JPG / PNG / WebP · maks 10 MB.
+                            Gunakan gambar berukuran B4 (250 × 353 mm) agar
+                            proporsi ID Card tercetak dengan baik.</div>
+                    </div>
+                    {# Pratinjau sebelum upload #}
+                    <div id="bgPreviewWrap" class="bg-preview-wrap mb-3 d-none">
+                        <img id="bgPreview" src="" alt="Pratinjau" class="bg-preview-img">
+                    </div>
+                    <button class="btn btn-primary" type="submit">Upload &amp; Aktifkan</button>
+                </form>
+            </div>
+        </div>
+
+        {# Pratinjau background yang sedang aktif #}
+        <div class="card">
+            <div class="card-header card-header-sip">Background Aktif</div>
+            <div class="card-body text-center">
+                {% if bg_aktif %}
+                <img src="{{ url_for('static', filename=bg_aktif) }}"
+                     alt="Background aktif" class="bg-preview-img mb-2">
+                <div class="small text-secondary">{{ bg_aktif.split('/')[-1] }}</div>
+                {% else %}
+                <div class="text-secondary py-3">Belum ada background — ID Card
+                    menggunakan desain bawaan.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# Panel kanan: daftar background tersimpan #}
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header card-header-sip">Background Tersimpan</div>
+            {% if daftar %}
+            <div class="row g-2 p-3">
+                {% for item in daftar %}
+                <div class="col-6 col-md-4">
+                    <div class="card bg-item {% if item.aktif %}bg-item-aktif{% endif %}">
+                        <img src="{{ url_for('static', filename=item.path) }}"
+                             alt="{{ item.nama }}" class="bg-item-img card-img-top">
+                        <div class="card-body p-2 text-center">
+                            <div class="small text-truncate" title="{{ item.nama }}">{{ item.nama }}</div>
+                            <div class="text-secondary" style="font-size:0.7rem">{{ item.ukuran_kb }} KB</div>
+                            {% if item.aktif %}
+                            <span class="badge text-bg-success mt-1">Aktif</span>
+                            {% else %}
+                            <form method="post"
+                                  action="{{ url_for('admin.background_aktifkan') }}"
+                                  class="mt-1">
+                                <input type="hidden" name="path" value="{{ item.path }}">
+                                <button class="btn btn-outline-primary btn-sm w-100"
+                                        type="submit">Aktifkan</button>
+                            </form>
+                            {% endif %}
+                            <form method="post"
+                                  action="{{ url_for('admin.background_hapus') }}"
+                                  class="mt-1"
+                                  onsubmit="return confirm('Hapus background {{ item.nama }}?');">
+                                <input type="hidden" name="path" value="{{ item.path }}">
+                                <button class="btn btn-outline-danger btn-sm w-100"
+                                        type="submit">Hapus</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="card-body text-secondary">Belum ada background tersimpan.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('background').addEventListener('change', function () {
+    var file = this.files[0];
+    if (!file) return;
+    var wrap = document.getElementById('bgPreviewWrap');
+    var img  = document.getElementById('bgPreview');
+    var reader = new FileReader();
+    reader.onload = function (e) {
+        img.src = e.target.result;
+        wrap.classList.remove('d-none');
+    };
+    reader.readAsDataURL(file);
+});
+</script>
+{% endblock %}

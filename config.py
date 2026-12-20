@@ -24,9 +24,16 @@ class Config:
     # Folder khusus foto profil peserta.
     FOTO_FOLDER = os.path.join(BASE_DIR, "static", "uploads", "foto")
 
+    # Folder khusus background ID Card.
+    BG_FOLDER = os.path.join(BASE_DIR, "static", "uploads", "background")
+
     # Format dan ukuran file foto yang diizinkan.
     FOTO_EKSTENSI = {"jpg", "jpeg", "png", "webp"}
     FOTO_MAKS_BYTES = 3 * 1024 * 1024  # 3 MB
+
+    # Format dan ukuran background ID Card.
+    BG_EKSTENSI = {"jpg", "jpeg", "png", "webp"}
+    BG_MAKS_BYTES = 10 * 1024 * 1024  # 10 MB
 
     # Folder untuk hasil ekspor laporan Excel.
     EXPORT_FOLDER = os.path.join(BASE_DIR, "exports")

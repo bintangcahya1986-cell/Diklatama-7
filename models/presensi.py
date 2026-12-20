@@ -1,10 +1,21 @@
 """Query tabel presensi: pencatatan kehadiran per peserta dan per materi."""
 import sqlite3
+from datetime import datetime
+
+import pytz
 
 from database.db import get_db
 
 # Status kehadiran yang dapat dicatat panitia pada sebuah sesi materi.
 STATUS_KEHADIRAN = ["hadir", "izin", "sakit"]
+
+# Zona waktu server: WIB (Asia/Jakarta, UTC+7).
+_TZ_WIB = pytz.timezone("Asia/Jakarta")
+
+
+def _waktu_wib():
+    """Mengembalikan string timestamp saat ini dalam zona WIB (YYYY-MM-DD HH:MM:SS)."""
+    return datetime.now(_TZ_WIB).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def get_presensi_by_kegiatan(kegiatan_id):
@@ -51,19 +62,18 @@ def get_presensi_by_kegiatan_ids(daftar_kegiatan_id):
 
 def catat_presensi(kegiatan_id, anggota_id, materi_id=None,
                    status_kehadiran="hadir", metode="qr", dicatat_oleh=None):
-    """Mencatat satu kehadiran; indeks unik mencegah ganda pada materi sama.
+    """Mencatat satu kehadiran dengan waktu server WIB; mencegah presensi ganda.
 
     Mengembalikan True bila baris baru tersimpan, False bila sudah pernah
-    tercatat (pelanggaran indeks presensi_unik) sehingga pemanggil dapat
-    menampilkan pesan yang tepat tanpa membiarkan exception keluar.
+    tercatat (pelanggaran indeks presensi_unik).
     """
     db = get_db()
     try:
         db.execute(
             "INSERT INTO presensi (kegiatan_id, materi_id, anggota_id, metode, "
-            "status_kehadiran, dicatat_oleh) VALUES (?, ?, ?, ?, ?, ?)",
+            "status_kehadiran, dicatat_oleh, waktu_presensi) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (kegiatan_id, materi_id, anggota_id, metode,
-             status_kehadiran, dicatat_oleh),
+             status_kehadiran, dicatat_oleh, _waktu_wib()),
         )
         db.commit()
         return True

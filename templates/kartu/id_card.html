@@ -1,55 +1,100 @@
-{# Pratinjau ID Card anggota: foto profil + QR Code + data singkat, siap cetak. #}
+{# ID Card CBP-KPP DKAC Sugio — B4 portrait (250×353 mm).
+   Layout vertikal dari atas ke bawah:
+   Header logo → Foto peserta → Nama → QR Code → Nomor & organisasi → Footer.
+   Jenjang kaderisasi tidak ditampilkan. #}
 {% extends "base.html" %}
 
 {% block title %}Cetak ID Card{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4 no-print">
-    <h1 class="h4 mb-0 page-title">Cetak ID Card &mdash; {{ anggota.nomor_identitas }}</h1>
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <h1 class="h4 mb-0 page-title">ID Card &mdash; {{ anggota.nomor_identitas }}</h1>
     <div class="d-flex gap-2">
-        <button class="btn btn-primary btn-sm" type="button" onclick="window.print()">Cetak</button>
+        <a class="btn btn-outline-secondary btn-sm"
+           href="{{ url_for('admin.background') }}">Atur Background</a>
         <a class="btn btn-outline-secondary btn-sm"
            href="{{ url_for('anggota.detail', anggota_id=anggota.id) }}">Kembali</a>
+        <button class="btn btn-primary btn-sm" type="button"
+                onclick="window.print()">&#128424; Cetak</button>
     </div>
 </div>
 
-<div class="id-card" id="idCard">
-    {# Header: logo CBP (kiri) · nama organisasi (tengah) · logo KPP (kanan) #}
-    <div class="id-card-header">
-        <img src="{{ url_for('static', filename='img/logo_cbp.png') }}" alt="Logo CBP">
-        <div class="id-card-org">
-            <div class="id-card-org-utama">CBP-KPP</div>
-            <div class="id-card-org-sub">DKAC Sugio</div>
-        </div>
-        <img src="{{ url_for('static', filename='img/logo_kpp.png') }}" alt="Logo KPP">
-    </div>
+{# ── ID Card ──────────────────────────────────────────────── #}
+<div class="idcard-wrap">
+<div class="idcard" id="idCard">
 
-    {# Body: foto profil · QR Code · data singkat #}
-    <div class="id-card-body">
-        {# Foto profil atau placeholder bila belum ada #}
-        <div class="id-card-foto-wrap">
-            {% if anggota.foto %}
-            <img src="{{ url_for('static', filename=anggota.foto) }}"
-                 alt="Foto {{ anggota.nama_lengkap }}" class="id-card-foto">
-            {% else %}
-            <div class="id-card-foto-placeholder">&#128100;</div>
+    {# Layer background (gambar dari admin atau desain cadangan) #}
+    {% if bg_idcard %}
+    <img src="{{ url_for('static', filename=bg_idcard) }}"
+         alt="Background" class="idcard-bg">
+    {% else %}
+    <div class="idcard-bg-default"></div>
+    {% endif %}
+
+    {# Semua konten di atas layer background, disusun vertikal #}
+    <div class="idcard-content">
+
+        {# 1 ── Header: Logo CBP (kiri) · nama org (tengah) · Logo KPP (kanan) #}
+        <div class="idcard-header">
+            <img src="{{ url_for('static', filename='img/logo_cbp.png') }}"
+                 alt="Logo CBP" class="idcard-logo">
+            <div class="idcard-org-wrap">
+                <div class="idcard-org-nama">CBP-KPP</div>
+                <div class="idcard-org-sub">DKAC Sugio</div>
+                <div class="idcard-org-judul">KARTU ANGGOTA</div>
+            </div>
+            <img src="{{ url_for('static', filename='img/logo_kpp.png') }}"
+                 alt="Logo KPP" class="idcard-logo">
+        </div>
+
+        <div class="idcard-divider"></div>
+
+        {# 2 ── Foto peserta (tengah, atas) #}
+        <div class="idcard-foto-area">
+            <div class="idcard-foto-wrap">
+                {% if anggota.foto %}
+                <img src="{{ url_for('static', filename=anggota.foto) }}"
+                     alt="Foto {{ anggota.nama_lengkap }}"
+                     class="idcard-foto">
+                {% else %}
+                <div class="idcard-foto-ph">&#128100;</div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# 3 ── Nama lengkap di bawah foto #}
+        <div class="idcard-nama-area">
+            <div class="idcard-nama">{{ anggota.nama_lengkap }}</div>
+            {% if anggota.jabatan %}
+            <div class="idcard-jabatan">{{ anggota.jabatan }}</div>
             {% endif %}
         </div>
 
-        {# QR Code token permanen #}
-        <img class="id-card-qr" alt="QR Code {{ anggota.nomor_identitas }}"
-             src="{{ url_for('kartu.qr_png', anggota_id=anggota.id) }}">
-
-        {# Data identitas singkat #}
-        <div class="id-card-info">
-            <div class="id-card-label">KARTU ANGGOTA</div>
-            <div class="id-card-nama">{{ anggota.nama_lengkap }}</div>
-            <div class="id-card-baris">{{ anggota.nomor_identitas }}</div>
-            <div class="id-card-baris">{{ anggota.jabatan or 'Anggota' }}</div>
-            <div class="id-card-baris">{{ anggota.asal_ranting or 'CBP-KPP DKAC Sugio' }}</div>
+        {# 4 ── QR Code di bawah nama (posisi tengah) #}
+        <div class="idcard-qr-area">
+            <img src="{{ url_for('kartu.qr_png', anggota_id=anggota.id) }}"
+                 alt="QR Code {{ anggota.nomor_identitas }}"
+                 class="idcard-qr">
+            <div class="idcard-qr-label">Scan untuk presensi</div>
         </div>
-    </div>
 
-    <div class="id-card-footer">Kartu ini berlaku selama status keanggotaan aktif.</div>
+        {# 5 ── Nomor anggota & identitas organisasi di bawah QR #}
+        <div class="idcard-info-area">
+            <div class="idcard-nomor">{{ anggota.nomor_identitas }}</div>
+            {% if anggota.asal_ranting %}
+            <div class="idcard-ranting">{{ anggota.asal_ranting }}</div>
+            {% endif %}
+            <div class="idcard-org-kecil">CBP-KPP DKAC Sugio</div>
+        </div>
+
+        <div class="idcard-divider"></div>
+
+        {# 6 ── Footer #}
+        <div class="idcard-footer">
+            Kartu ini berlaku selama status keanggotaan aktif &bull; CBP-KPP DKAC Sugio
+        </div>
+
+    </div>
+</div>
 </div>
 {% endblock %}

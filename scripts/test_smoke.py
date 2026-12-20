@@ -180,7 +180,35 @@ def main():
     cek("kolom foto kosong setelah dihapus",
         baris_kosong and baris_kosong[0] is None)
     cek("ID Card tampil dengan placeholder bila foto kosong",
-        b"id-card-foto" in client.get("/kartu/1/id-card").data)
+        b"idcard-foto-ph" in client.get("/kartu/1/id-card").data
+        or b"idcard-foto" in client.get("/kartu/1/id-card").data)
+
+    # ===== Background ID Card =====
+    import struct, zlib as _zlibB
+    def _png_1px_bg():
+        def chunk(tag, data):
+            c = struct.pack(">I", len(data)) + tag + data
+            return c + struct.pack(">I", _zlibB.crc32(tag + data) & 0xFFFFFFFF)
+        idat = _zlibB.compress(b"\x00\x00\xFF\x00\xFF")
+        return (b"\x89PNG\r\n\x1a\n"
+                + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", idat) + chunk(b"IEND", b""))
+    cek("halaman background admin",
+        client.get("/admin/background").status_code == 200)
+    cek("upload background",
+        client.post("/admin/background/upload",
+                    data={"background": (io.BytesIO(_png_1px_bg()), "bg.png")},
+                    content_type="multipart/form-data",
+                    follow_redirects=False).status_code == 302)
+    cek("ID Card memuat background setelah upload",
+        b"uploads/background/" in client.get("/kartu/1/id-card").data)
+    cek("tolak path traversal background",
+        client.post("/admin/background/aktifkan",
+                    data={"path": "../app.py"}).status_code == 400)
+    cek("hapus background",
+        client.post("/admin/background/hapus",
+                    data={"path": "uploads/background/idcard_bg.png"},
+                    follow_redirects=False).status_code == 302)
 
     cek("tambah kegiatan",
         client.post("/kegiatan/tambah", data={
@@ -296,6 +324,18 @@ def main():
         hitung_presensi(id_m1) == 2)
     cek("hitungan presensi database: satu izin pada materi kedua",
         hitung_presensi(id_m2, "izin") == 1)
+
+    # ===== Waktu presensi WIB =====
+    # Semua presensi di atas sudah menggunakan _waktu_wib() dari server.
+    conn_wib = sqlite3.connect(_BERKAS_SEMENTARA)
+    baris_wib = conn_wib.execute(
+        "SELECT waktu_presensi FROM presensi "
+        "WHERE waktu_presensi IS NOT NULL ORDER BY id DESC LIMIT 1").fetchone()
+    conn_wib.close()
+    cek("waktu presensi tersimpan sebagai timestamp server",
+        baris_wib is not None and len(str(baris_wib[0])) >= 19)
+    cek("format WIB di detail anggota",
+        b"WIB" in client.get("/anggota/2").data)
 
     # ===== Laporan dan ekspor Excel (fitur lama + baru). =====
     cek("halaman laporan tampil", client.get("/laporan/").status_code == 200)

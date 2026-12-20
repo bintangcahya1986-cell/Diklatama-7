@@ -4,9 +4,9 @@ Empat pilihan ekspor: seluruh kegiatan, satu kegiatan, satu materi, dan
 rentang tanggal. Semua memakai data asli dari SQLite dan tidak mengubah
 database sama sekali.
 """
+from datetime import datetime
 from flask import (Blueprint, abort, render_template, request,
                    session, url_for)
-from datetime import datetime
 
 from models import aktivitas, anggota, kegiatan, materi, presensi
 from utils import excel

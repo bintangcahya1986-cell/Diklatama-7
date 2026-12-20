@@ -98,7 +98,7 @@
                             <td>{{ item.tanggal_kegiatan }}</td>
                             <td>{{ (item.status_kehadiran or 'hadir')|capitalize }}</td>
                             <td>{{ 'QR' if item.metode == 'qr' else 'Manual' }}</td>
-                            <td>{{ item.waktu_presensi }}</td>
+                            <td>{{ item.waktu_presensi | wib }}</td>
                         </tr>
                         {% else %}
                         <tr>

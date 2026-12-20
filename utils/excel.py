@@ -87,12 +87,13 @@ def _judul_sheet(ws, judul, subjudul):
 
 
 def _jam_dari(waktu_presensi):
-    """Mengubah stempel waktu SQLite menjadi tampilan jam HH:MM."""
+    """Mengubah stempel waktu SQLite (WIB) menjadi tampilan jam HH:MM:SS."""
     teks = str(waktu_presensi or "")
+    # Format dari DB: YYYY-MM-DD HH:MM:SS
     if " " in teks:
         jam = teks.split(" ")[1]
-        return jam[:5]
-    return teks[:5] if teks else "-"
+        return jam[:8]  # HH:MM:SS
+    return teks[:8] if teks else "-"
 
 
 def _kirim(wb, nama_dasar):
@@ -173,10 +174,15 @@ def ekspor_workbook_presensi(judul, subjudul, peserta, daftar_materi,
                 status = str(catatan["status_kehadiran"] or "hadir").title()
                 jam = _jam_dari(catatan["waktu_presensi"])
                 metode = "QR Code" if catatan["metode"] == "qr" else "Manual"
+            # Format tanggal: DD-MM-YYYY
+            tgl_str = str(tanggal_materi)
+            if len(tgl_str) == 10 and tgl_str[4] == "-":
+                tgl_str = "{}-{}-{}".format(tgl_str[8:10], tgl_str[5:7], tgl_str[0:4])
+            jam_wib = (jam + " WIB") if jam != "-" else "-"
             _tulis_baris(ws, baris, [
                 nomor, p["nomor_identitas"], p["nama_lengkap"],
-                m["nama_materi"], m["nama_pemateri"] or "-", tanggal_materi,
-                jam, status, metode,
+                m["nama_materi"], m["nama_pemateri"] or "-", tgl_str,
+                jam_wib, status, metode,
             ])
             baris += 1
         _finalisasi_sheet(ws, len(kolom_materi), baris_kepala,

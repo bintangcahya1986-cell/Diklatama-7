@@ -93,8 +93,31 @@ CREATE TABLE IF NOT EXISTS presensi (
     FOREIGN KEY (dicatat_oleh) REFERENCES users(id)
 );
 
+-- Pengaturan aplikasi (key-value); dipakai untuk background ID Card, dll.
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY NOT NULL,
+    value TEXT,
+    diperbarui_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diperbarui_oleh INTEGER,
+    FOREIGN KEY (diperbarui_oleh) REFERENCES users(id)
+);
+
+-- Rundown DIKLATAMA: jadwal kegiatan per hari/waktu.
+-- Terpisah dari tabel kegiatan/presensi.
+CREATE TABLE IF NOT EXISTS rundown (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tanggal DATE NOT NULL,
+    waktu_mulai TEXT,          -- format HH:MM atau teks bebas seperti "09:00–Selesai"
+    waktu_selesai TEXT,
+    uraian TEXT NOT NULL,
+    keterangan TEXT,
+    urutan INTEGER DEFAULT 0,  -- urutan manual dalam satu hari bila diperlukan
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    dibuat_oleh INTEGER,
+    FOREIGN KEY (dibuat_oleh) REFERENCES users(id)
+);
+
 -- Jejak aktivitas pengguna untuk kebutuhan audit dan dashboard.
-CREATE TABLE IF NOT EXISTS aktivitas_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER,
     aktivitas TEXT NOT NULL,

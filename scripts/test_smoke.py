@@ -525,6 +525,19 @@ def main():
     cek("404 untuk anggota tidak ada",
         client.get("/kartu/9999/pdf").status_code == 404)
 
+    # ===== Download PNG Kartu Peserta =====
+    login(client)
+    hasil_png_kartu = client.get("/kartu/1/png")
+    cek("download PNG kartu peserta berhasil", hasil_png_kartu.status_code == 200)
+    cek("file PNG dimulai dengan header PNG",
+        hasil_png_kartu.data[:8] == b"\x89PNG\r\n\x1a\n")
+    cek("content-type adalah image/png",
+        "image/png" in hasil_png_kartu.content_type)
+    cek("nama file PNG mengandung nomor anggota",
+        "KartuPeserta_" in hasil_png_kartu.headers.get("Content-Disposition", ""))
+    cek("404 PNG untuk anggota tidak ada",
+        client.get("/kartu/9999/png").status_code == 404)
+
     print("")
     if GAGAL:
         print("UJI GAGAL: {}".format(", ".join(GAGAL)))

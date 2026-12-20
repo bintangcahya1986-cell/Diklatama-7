@@ -67,6 +67,43 @@ def terbitkan_ulang(anggota_id):
     return redirect(url_for("kartu.qr_view", anggota_id=anggota_id))
 
 
+@bp.route("/<int:anggota_id>/png")
+@login_required
+def unduh_png(anggota_id):
+    """Menghasilkan dan mengunduh Kartu Peserta sebagai PNG B2 portrait."""
+    item = anggota.get_anggota_by_id(anggota_id)
+    if item is None:
+        abort(404)
+
+    token = qr_token.get_token_aktif_by_anggota(anggota_id)
+    if token is None:
+        nilai = qr.issue_token(anggota_id, diterbitkan_oleh=session.get("user_id"))
+        token = qr_token.get_token_aktif_by_anggota(anggota_id) or {"token": nilai}
+
+    from models.settings import get_bg_idcard
+    from utils.pdf_idcard import buat_png_idcard
+
+    png_buf = buat_png_idcard(
+        item,
+        token_nilai=token["token"],
+        path_foto=item["foto"],
+        path_background=get_bg_idcard(),
+    )
+
+    aktivitas.log_aktivitas(
+        session["user_id"], "unduh_png_idcard",
+        "Mengunduh PNG Kartu Peserta {}".format(item["nomor_identitas"]),
+    )
+
+    nama_file = "KartuPeserta_{}.png".format(item["nomor_identitas"])
+    return send_file(
+        png_buf,
+        mimetype="image/png",
+        as_attachment=True,
+        download_name=nama_file,
+    )
+
+
 @bp.route("/<int:anggota_id>/pdf")
 @login_required
 def unduh_pdf(anggota_id):

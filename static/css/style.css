@@ -612,30 +612,32 @@ body {
 }
 
 /* ============================================================
-   ID CARD — B4 portrait, layout VERTIKAL (atas → bawah)
-   Urutan: Header logo → Foto → Nama → QR → Nomor/organisasi → Footer
+   KARTU PESERTA B2 portrait (500 x 707 mm)
+   Preview layar: 480 x 679 px (proporsional 500:707)
+   Cetak: 500 x 707 mm via @media print
+   Layout flex vertikal: header - foto - nama - nomor - QR - info - footer
    ============================================================ */
 
-/* Wrapper tengah halaman di layar */
+/* Wrapper */
 .idcard-wrap {
     display: flex;
     justify-content: center;
-    padding: 1rem 0 2rem;
+    padding: 1.5rem 0 3rem;
 }
 
-/* Kartu utama: proporsional B2 portrait (500×707 mm)
-   Rasio 500:707 = ~0.707  →  layar: lebar 420px, tinggi 594px */
+/* Kartu utama layar (480px lebar, 679px tinggi = rasio 500:707) */
 .idcard {
     position: relative;
-    width: 420px;
-    height: 594px;
-    border-radius: 12px;
+    width: 480px;
+    height: 679px;
+    border-radius: 10px;
     overflow: hidden;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-    background-color: #fff;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.30);
+    background-color: #0a2a10;
+    flex-shrink: 0;
 }
 
-/* Background: gambar penuh atau gradien cadangan */
+/* Background layer */
 .idcard-bg {
     position: absolute;
     inset: 0;
@@ -648,11 +650,11 @@ body {
 .idcard-bg-default {
     position: absolute;
     inset: 0;
-    background: linear-gradient(175deg, #0d3b18 0%, #1b6b2c 55%, #0a2a10 100%);
+    background: linear-gradient(175deg, #071a0c 0%, #1b6b2c 50%, #0a2a10 100%);
     z-index: 0;
 }
 
-/* Semua konten di atas layer background, disusun vertikal */
+/* Konten di atas background, susunan vertikal */
 .idcard-content {
     position: relative;
     z-index: 1;
@@ -660,26 +662,26 @@ body {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    overflow: hidden;
 }
 
-/* ── 1. Header: logo CBP · nama org · logo KPP ── */
+/* 1. Header */
 .idcard-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 10px 14px 8px;
-    background: rgba(10, 42, 16, 0.82);
-    backdrop-filter: blur(2px);
+    padding: 11px 14px 9px;
+    background: rgba(7, 26, 12, 0.92);
     flex-shrink: 0;
 }
 
 .idcard-logo {
-    width: 60px;
-    height: 60px;
-    object-fit: contain;   /* rasio asli logo terjaga */
-    background: rgba(255,255,255,0.95);
-    border-radius: 6px;
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    background: rgba(255,255,255,0.96);
+    border-radius: 5px;
     padding: 3px;
     flex-shrink: 0;
 }
@@ -690,7 +692,7 @@ body {
 }
 
 .idcard-org-nama {
-    font-size: 1.3rem;
+    font-size: 1.35rem;
     font-weight: 800;
     color: #fff;
     letter-spacing: 0.08em;
@@ -698,44 +700,45 @@ body {
 }
 
 .idcard-org-sub {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #b8e0bc;
     letter-spacing: 0.04em;
+    line-height: 1.3;
 }
 
 .idcard-org-judul {
-    font-size: 0.75rem;
+    font-size: 0.65rem;
     text-transform: uppercase;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     color: #f1c40f;
-    margin-top: 2px;
     font-weight: 700;
+    margin-top: 2px;
 }
 
-/* ── Garis pembatas emas ── */
+/* Garis emas */
 .idcard-divider {
     height: 3px;
-    background: linear-gradient(90deg, transparent, #f1c40f 15%, #f1c40f 85%, transparent);
+    background: linear-gradient(90deg, #d4aa00 0%, #f1c40f 50%, #d4aa00 100%);
     flex-shrink: 0;
 }
 
-/* ── 2. Area foto: tengah halaman, foto besar ── */
+/* 2. Foto peserta */
 .idcard-foto-area {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 10px 0 6px;
-    background: rgba(255,255,255,0.86);
-    backdrop-filter: blur(3px);
+    padding: 12px 0 8px;
+    background: rgba(255,255,255,0.90);
+    flex-shrink: 0;
 }
 
 .idcard-foto-wrap {
     width: 130px;
-    height: 174px;      /* rasio 3:4 — pas foto 3×4 cm */
+    height: 130px;        /* lingkaran = lebar = tinggi */
     border: 3px solid #d4aa00;
-    border-radius: 8px;
+    border-radius: 50%;   /* bulat sempurna */
     overflow: hidden;
-    background: #f1f3f6;
+    background: #eef2ee;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -746,105 +749,108 @@ body {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
 }
 
 .idcard-foto-ph {
-    font-size: 3.5rem;
-    color: #b0bac5;
+    font-size: 3.2rem;
+    color: #9eaaa0;
     line-height: 1;
 }
 
-/* ── 3. Nama peserta, tengah ── */
+/* 3. Nama peserta - jelas terpisah dari foto */
 .idcard-nama-area {
     text-align: center;
-    padding: 6px 16px 4px;
-    background: rgba(255,255,255,0.86);
-    backdrop-filter: blur(3px);
+    padding: 10px 18px 6px;
+    background: rgba(255,255,255,0.90);
+    flex-shrink: 0;
 }
 
 .idcard-nama {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: #0a2a10;
-    line-height: 1.25;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #071a0c;
+    line-height: 1.3;
     word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .idcard-jabatan {
     font-size: 0.88rem;
-    color: #444;
-    margin-top: 2px;
+    color: #3a3a3a;
+    margin-top: 4px;
     line-height: 1.3;
 }
 
-/* ── 4. QR Code, tengah, di bawah nama ── */
+/* 4. QR Code */
 .idcard-qr-area {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 8px 0 6px;
-    background: rgba(255,255,255,0.86);
-    backdrop-filter: blur(3px);
+    padding: 10px 0 8px;
+    background: rgba(255,255,255,0.90);
     flex-shrink: 0;
 }
 
 .idcard-qr {
-    width: 130px;
-    height: 130px;
+    width: 140px;
+    height: 140px;
     border: 3px solid #d4aa00;
-    border-radius: 6px;
+    border-radius: 5px;
     padding: 4px;
     background: #fff;
     image-rendering: pixelated;
+    display: block;
 }
 
 .idcard-qr-label {
-    font-size: 0.72rem;
-    color: #666;
+    font-size: 0.65rem;
+    color: #555;
     text-align: center;
-    margin-top: 4px;
+    margin-top: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
 }
 
-/* ── 5. Nomor anggota & identitas organisasi, tengah ── */
+/* 5. Nomor & identitas organisasi */
 .idcard-info-area {
-    flex: 1;
     text-align: center;
-    padding: 6px 14px;
-    background: rgba(255,255,255,0.86);
-    backdrop-filter: blur(3px);
+    padding: 8px 14px 6px;
+    background: rgba(255,255,255,0.90);
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    align-items: center;
     gap: 2px;
+    flex: 1;
+    justify-content: center;
 }
 
 .idcard-nomor {
-    font-size: 1rem;
+    font-size: 1.05rem;
     font-weight: 800;
     color: #1b6b2c;
     letter-spacing: 0.06em;
 }
 
 .idcard-ranting {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #444;
     line-height: 1.3;
 }
 
 .idcard-org-kecil {
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     color: #666;
-    margin-top: 2px;
 }
 
-/* ── 6. Footer ── */
+/* 6. Footer */
 .idcard-footer {
-    padding: 5px 14px;
-    background: rgba(10, 42, 16, 0.82);
+    padding: 6px 14px;
+    background: rgba(7, 26, 12, 0.92);
     color: #b8e0bc;
-    font-size: 0.58rem;
+    font-size: 0.6rem;
     text-align: center;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
     flex-shrink: 0;
 }
 
@@ -994,7 +1000,7 @@ body {
     .content-wrapper { margin-left: 0; }
     main.container-fluid { padding: 0 !important; }
 
-    /* Kartu dicetak ukuran B2 portrait (500×707 mm) */
+    /* Kartu dicetak ukuran B2 portrait (500 x 707 mm) */
     .idcard-wrap { padding: 0; }
     .idcard {
         width: 500mm;
@@ -1002,31 +1008,39 @@ body {
         box-shadow: none;
         border-radius: 0;
         page-break-inside: avoid;
+        display: flex;
+        flex-direction: column;
     }
 
-    /* Skala elemen: B2 = 2× B4, semua ukuran dikali ~2 */
-    .idcard-logo      { width: 40mm;  height: 40mm; }
-    /* Foto tetap 3×4 cm = 30×40 mm sesuai standar pas foto */
-    .idcard-foto-wrap { width: 30mm;  height: 40mm; }
-    .idcard-qr        { width: 100mm; height: 100mm; }
+    /* Header */
+    .idcard-header { padding: 22px 30px 18px; gap: 14px; }
+    .idcard-logo   { width: 50mm; height: 50mm; }
+    .idcard-org-nama  { font-size: 13mm; }
+    .idcard-org-sub   { font-size: 7.5mm; }
+    .idcard-org-judul { font-size: 5.5mm; }
 
-    .idcard-header { padding: 20px 28px 16px; gap: 12px; }
-    .idcard-foto-area { padding: 20px 0 12px; }
-    .idcard-nama-area { padding: 12px 32px 8px; }
-    .idcard-qr-area   { padding: 16px 0 12px; }
-    .idcard-info-area { padding: 12px 28px; }
-    .idcard-footer    { padding: 10px 28px; }
+    /* Foto — lingkaran di B2 */
+    .idcard-foto-area { padding: 20px 0 14px; }
+    .idcard-foto-wrap { width: 130mm; height: 130mm; border-radius: 50%; border-width: 4mm; }
 
-    .idcard-org-nama  { font-size: 10mm; }
-    .idcard-org-sub   { font-size: 6mm; }
-    .idcard-org-judul { font-size: 5mm; }
-    .idcard-nama      { font-size: 9mm; }
-    .idcard-jabatan   { font-size: 6mm; }
-    .idcard-nomor     { font-size: 7mm; }
+    /* Nama + jabatan */
+    .idcard-nama-area { padding: 16px 40px 10px; }
+    .idcard-nama      { font-size: 40mm; line-height: 1.3; }
+    .idcard-jabatan   { font-size: 7mm; margin-top: 6px; }
+
+    /* QR Code — 20 cm agar mudah dipindai */
+    .idcard-qr-area   { padding: 14px 0 10px; }
+    .idcard-qr        { width: 200mm; height: 200mm; border-width: 3mm; padding: 5mm; }
+    .idcard-qr-label  { font-size: 5mm; margin-top: 7px; }
+
+    /* Info bawah */
+    .idcard-info-area { padding: 12px 30px 8px; }
+    .idcard-nomor     { font-size: 9mm; }
     .idcard-ranting,
-    .idcard-org-kecil { font-size: 5.5mm; }
-    .idcard-qr-label  { font-size: 4.5mm; margin-top: 6px; }
-    .idcard-footer    { font-size: 4mm; }
+    .idcard-org-kecil { font-size: 6mm; }
+
+    /* Footer */
+    .idcard-footer    { padding: 12px 30px; font-size: 4.5mm; }
 }
 
 /* ============================================================

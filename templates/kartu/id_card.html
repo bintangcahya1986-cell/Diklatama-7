@@ -16,6 +16,8 @@
            href="{{ url_for('anggota.detail', anggota_id=anggota.id) }}">Kembali</a>
         <a class="btn btn-success btn-sm"
            href="{{ url_for('kartu.unduh_pdf', anggota_id=anggota.id) }}">&#128229; Download PDF</a>
+        <a class="btn btn-outline-success btn-sm"
+           href="{{ url_for('kartu.unduh_png', anggota_id=anggota.id) }}">&#128247; Download PNG</a>
         <button class="btn btn-primary btn-sm" type="button"
                 onclick="window.print()">&#128424; Cetak</button>
     </div>

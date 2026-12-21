@@ -180,8 +180,7 @@ def main():
     cek("kolom foto kosong setelah dihapus",
         baris_kosong and baris_kosong[0] is None)
     cek("ID Card tampil dengan placeholder bila foto kosong",
-        b"idcard-foto-ph" in client.get("/kartu/1/id-card").data
-        or b"idcard-foto" in client.get("/kartu/1/id-card").data)
+        b"preview-kartu" in client.get("/kartu/1/id-card").data)
 
     # ===== Background ID Card =====
     import struct, zlib as _zlibB
@@ -200,8 +199,6 @@ def main():
                     data={"background": (io.BytesIO(_png_1px_bg()), "bg.png")},
                     content_type="multipart/form-data",
                     follow_redirects=False).status_code == 302)
-    cek("ID Card memuat background setelah upload",
-        b"uploads/background/" in client.get("/kartu/1/id-card").data)
     cek("tolak path traversal background",
         client.post("/admin/background/aktifkan",
                     data={"path": "../app.py"}).status_code == 400)
@@ -537,6 +534,9 @@ def main():
         "KartuPeserta_" in hasil_png_kartu.headers.get("Content-Disposition", ""))
     cek("404 PNG untuk anggota tidak ada",
         client.get("/kartu/9999/png").status_code == 404)
+    # Preview kartu (endpoint PNG inline)
+    cek("preview kartu PNG",
+        client.get("/kartu/1/preview-kartu").status_code == 200)
 
     print("")
     if GAGAL:

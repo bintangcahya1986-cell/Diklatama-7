@@ -70,77 +70,57 @@ def terbitkan_ulang(anggota_id):
 @bp.route("/<int:anggota_id>/png")
 @login_required
 def unduh_png(anggota_id):
-    """Menghasilkan dan mengunduh Kartu Peserta sebagai PNG B2 portrait."""
+    """Download Kartu Peserta sebagai PNG (renderer Pillow, identik dengan PDF)."""
     item = anggota.get_anggota_by_id(anggota_id)
     if item is None:
         abort(404)
-
-    token = qr_token.get_token_aktif_by_anggota(anggota_id)
-    if token is None:
-        nilai = qr.issue_token(anggota_id, diterbitkan_oleh=session.get("user_id"))
-        token = qr_token.get_token_aktif_by_anggota(anggota_id) or {"token": nilai}
-
+    token = _pastikan_token(anggota_id)
     from models.settings import get_bg_idcard
-    from utils.pdf_idcard import buat_png_idcard
-
-    png_buf = buat_png_idcard(
-        item,
-        token_nilai=token["token"],
+    from utils.kartu_render import render_kartu_png
+    png_buf = render_kartu_png(
+        item, token_nilai=token["token"],
         path_foto=item["foto"],
-        path_background=get_bg_idcard(),
-    )
-
+        path_background=get_bg_idcard())
     aktivitas.log_aktivitas(
         session["user_id"], "unduh_png_idcard",
-        "Mengunduh PNG Kartu Peserta {}".format(item["nomor_identitas"]),
-    )
+        "Mengunduh PNG Kartu Peserta {}".format(item["nomor_identitas"]))
+    return send_file(png_buf, mimetype="image/png", as_attachment=True,
+                     download_name="KartuPeserta_{}.png".format(item["nomor_identitas"]))
 
-    nama_file = "KartuPeserta_{}.png".format(item["nomor_identitas"])
-    return send_file(
-        png_buf,
-        mimetype="image/png",
-        as_attachment=True,
-        download_name=nama_file,
-    )
+
+@bp.route("/<int:anggota_id>/preview-kartu")
+@login_required
+def preview_kartu(anggota_id):
+    """Mengembalikan PNG kartu sebagai gambar inline (untuk tag <img> di browser)."""
+    item = anggota.get_anggota_by_id(anggota_id)
+    if item is None:
+        abort(404)
+    token = _pastikan_token(anggota_id)
+    from models.settings import get_bg_idcard
+    from utils.kartu_render import render_kartu_png
+    png_buf = render_kartu_png(
+        item, token_nilai=token["token"],
+        path_foto=item["foto"],
+        path_background=get_bg_idcard())
+    return send_file(png_buf, mimetype="image/png", as_attachment=False)
 
 
 @bp.route("/<int:anggota_id>/pdf")
 @login_required
 def unduh_pdf(anggota_id):
-    """Menghasilkan dan mengunduh ID Card sebagai PDF B2 portrait.
-
-    Token QR tidak diperbarui — menggunakan token aktif yang sudah ada.
-    Data anggota diambil dari database pada saat request sehingga selalu terkini.
-    """
+    """Download Kartu Peserta sebagai PDF B2 (PNG dikemas ke halaman PDF)."""
     item = anggota.get_anggota_by_id(anggota_id)
     if item is None:
         abort(404)
-
-    # Ambil token aktif; terbitkan baru hanya bila belum ada (tidak mengubah yang ada)
-    token = qr_token.get_token_aktif_by_anggota(anggota_id)
-    if token is None:
-        nilai = qr.issue_token(anggota_id, diterbitkan_oleh=session.get("user_id"))
-        token = qr_token.get_token_aktif_by_anggota(anggota_id) or {"token": nilai}
-
+    token = _pastikan_token(anggota_id)
     from models.settings import get_bg_idcard
-    from utils.pdf_idcard import buat_pdf_idcard
-
-    pdf_buf = buat_pdf_idcard(
-        item,
-        token_nilai=token["token"],
+    from utils.kartu_render import render_kartu_pdf
+    pdf_buf = render_kartu_pdf(
+        item, token_nilai=token["token"],
         path_foto=item["foto"],
-        path_background=get_bg_idcard(),
-    )
-
+        path_background=get_bg_idcard())
     aktivitas.log_aktivitas(
         session["user_id"], "unduh_pdf_idcard",
-        "Mengunduh PDF ID Card {}".format(item["nomor_identitas"]),
-    )
-
-    nama_file = "KartuPeserta_{}.pdf".format(item["nomor_identitas"])
-    return send_file(
-        pdf_buf,
-        mimetype="application/pdf",
-        as_attachment=True,
-        download_name=nama_file,
-    )
+        "Mengunduh PDF Kartu Peserta {}".format(item["nomor_identitas"]))
+    return send_file(pdf_buf, mimetype="application/pdf", as_attachment=True,
+                     download_name="KartuPeserta_{}.pdf".format(item["nomor_identitas"]))

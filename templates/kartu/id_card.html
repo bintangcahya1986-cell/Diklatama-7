@@ -1,104 +1,62 @@
-{# ID Card CBP-KPP DKAC Sugio — B2 portrait (500×707 mm).
-   Layout vertikal dari atas ke bawah:
-   Header logo → Foto peserta → Nama → QR Code → Nomor & organisasi → Footer.
-   Jenjang kaderisasi tidak ditampilkan. #}
+{# Halaman pratinjau Kartu Peserta.
+   Preview menggunakan gambar PNG yang SAMA dengan yang diunduh,
+   sehingga apa yang terlihat di layar = hasil download = hasil cetak. #}
 {% extends "base.html" %}
 
 {% block title %}Cetak Kartu Peserta{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 no-print">
     <h1 class="h4 mb-0 page-title">Kartu Peserta &mdash; {{ anggota.nomor_identitas }}</h1>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-outline-secondary btn-sm"
            href="{{ url_for('admin.background') }}">Atur Background</a>
         <a class="btn btn-outline-secondary btn-sm"
            href="{{ url_for('anggota.detail', anggota_id=anggota.id) }}">Kembali</a>
-        <a class="btn btn-success btn-sm"
-           href="{{ url_for('kartu.unduh_pdf', anggota_id=anggota.id) }}">&#128229; Download PDF</a>
         <a class="btn btn-outline-success btn-sm"
            href="{{ url_for('kartu.unduh_png', anggota_id=anggota.id) }}">&#128247; Download PNG</a>
-        <button class="btn btn-primary btn-sm" type="button"
+        <a class="btn btn-success btn-sm"
+           href="{{ url_for('kartu.unduh_pdf', anggota_id=anggota.id) }}">&#128229; Download PDF</a>
+        <button class="btn btn-primary btn-sm no-print" type="button"
                 onclick="window.print()">&#128424; Cetak</button>
     </div>
 </div>
 
-{# ── ID Card ──────────────────────────────────────────────── #}
-<div class="idcard-wrap">
-<div class="idcard" id="idCard">
-
-    {# Layer background (gambar dari admin atau desain cadangan) #}
-    {% if bg_idcard %}
-    <img src="{{ url_for('static', filename=bg_idcard) }}"
-         alt="Background" class="idcard-bg">
-    {% else %}
-    <div class="idcard-bg-default"></div>
-    {% endif %}
-
-    {# Semua konten di atas layer background, disusun vertikal #}
-    <div class="idcard-content">
-
-        {# 1 ── Header: Logo CBP (kiri) · nama org (tengah) · Logo KPP (kanan) #}
-        <div class="idcard-header">
-            <img src="{{ url_for('static', filename='img/logo_cbp.png') }}"
-                 alt="Logo CBP" class="idcard-logo">
-            <div class="idcard-org-wrap">
-                <div class="idcard-org-nama">CBP-KPP</div>
-                <div class="idcard-org-sub">DKAC Sugio</div>
-                <div class="idcard-org-judul">KARTU PESERTA</div>
-            </div>
-            <img src="{{ url_for('static', filename='img/logo_kpp.png') }}"
-                 alt="Logo KPP" class="idcard-logo">
-        </div>
-
-        <div class="idcard-divider"></div>
-
-        {# 2 ── Foto peserta (tengah, atas) #}
-        <div class="idcard-foto-area">
-            <div class="idcard-foto-wrap">
-                {% if anggota.foto %}
-                <img src="{{ url_for('static', filename=anggota.foto) }}"
-                     alt="Foto {{ anggota.nama_lengkap }}"
-                     class="idcard-foto">
-                {% else %}
-                <div class="idcard-foto-ph">&#128100;</div>
-                {% endif %}
-            </div>
-        </div>
-
-        {# 3 ── Nama lengkap di bawah foto #}
-        <div class="idcard-nama-area">
-            <div class="idcard-nama">{{ anggota.nama_lengkap }}</div>
-            {% if anggota.jabatan %}
-            <div class="idcard-jabatan">{{ anggota.jabatan }}</div>
-            {% endif %}
-        </div>
-
-        {# 4 ── QR Code di bawah nama (posisi tengah) #}
-        <div class="idcard-qr-area">
-            <img src="{{ url_for('kartu.qr_png', anggota_id=anggota.id) }}"
-                 alt="QR Code {{ anggota.nomor_identitas }}"
-                 class="idcard-qr">
-            <div class="idcard-qr-label">Scan untuk presensi</div>
-        </div>
-
-        {# 5 ── Nomor anggota & identitas organisasi di bawah QR #}
-        <div class="idcard-info-area">
-            <div class="idcard-nomor">{{ anggota.nomor_identitas }}</div>
-            {% if anggota.asal_ranting %}
-            <div class="idcard-ranting">{{ anggota.asal_ranting }}</div>
-            {% endif %}
-            <div class="idcard-org-kecil">CBP-KPP DKAC Sugio</div>
-        </div>
-
-        <div class="idcard-divider"></div>
-
-        {# 6 ── Footer #}
-        <div class="idcard-footer">
-            Kartu ini berlaku selama masa kegiatan berlangsung &bull; CBP-KPP DKAC Sugio
-        </div>
-
+{# Preview: gambar PNG yang sama persis dengan hasil download #}
+<div class="kartu-preview-wrap">
+    <img src="{{ url_for('kartu.preview_kartu', anggota_id=anggota.id) }}"
+         alt="Kartu Peserta {{ anggota.nomor_identitas }}"
+         class="kartu-preview-img"
+         id="kartuPreviewImg">
+    <div class="kartu-preview-loading" id="kartuLoading">
+        <div class="spinner-border text-success" role="status"></div>
+        <div class="mt-2 text-secondary small">Memuat pratinjau kartu…</div>
     </div>
 </div>
-</div>
+
+<p class="text-center text-secondary small no-print mt-2">
+    Pratinjau ini identik dengan hasil download dan cetak.
+    Jika background baru diunggah, muat ulang halaman ini.
+</p>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* Sembunyikan spinner setelah gambar dimuat */
+var img = document.getElementById('kartuPreviewImg');
+var loading = document.getElementById('kartuLoading');
+if (img && loading) {
+    img.addEventListener('load', function () {
+        loading.style.display = 'none';
+        img.style.display = 'block';
+    });
+    img.addEventListener('error', function () {
+        loading.innerHTML = '<div class="text-danger small">Gagal memuat pratinjau.</div>';
+    });
+    if (img.complete) {
+        loading.style.display = 'none';
+        img.style.display = 'block';
+    }
+}
+</script>
 {% endblock %}

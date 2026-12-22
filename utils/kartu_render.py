@@ -13,10 +13,13 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 from config import Config
 
-# ── Ukuran kanvas (px) ───────────────────────────────────────
-W  = 1181
-H  = 1670
-CX = W // 2   # pusat horizontal
+# ── Ukuran kanvas @ 150 dpi — proporsional B2 portrait (500 × 707 mm)
+# 500 mm / 25.4 * 150 dpi = 2953 px lebar
+# 707 mm / 25.4 * 150 dpi = 4173 px tinggi
+_DPI = 150
+W  = int(500 / 25.4 * _DPI)   # 2952
+H  = int(707 / 25.4 * _DPI)   # 4173
+CX = W // 2
 
 # ── Warna ────────────────────────────────────────────────────
 C_HDR_BG  = (7, 26, 12)
@@ -31,6 +34,16 @@ C_TEKS_G  = (100, 100, 100)
 
 
 # ── Helpers ──────────────────────────────────────────────────
+# ── Skala relatif: semua angka piksel ditulis pada resolusi 1181×1670
+# lalu dikalikan _S agar cocok di kanvas 2952×4173.
+_S = W / 1181   # ≈ 2.499
+
+
+def _sp(v):
+    """Scale piksel: angka hardcoded (basis 1181px) → piksel aktual."""
+    return int(round(v * _S))
+
+
 def _base():
     return os.path.dirname(Config.DATABASE)
 
@@ -131,7 +144,6 @@ def render_kartu_png(item_anggota, token_nilai, path_foto=None,
         bg = bg.resize((W, H), Image.LANCZOS).convert("RGBA")
         kanvas = Image.alpha_composite(kanvas, bg)
     else:
-        # Gradien merah-hijau gelap buatan sendiri
         grad = Image.new("RGBA", (W, H))
         gd   = ImageDraw.Draw(grad)
         for yy in range(H):
@@ -145,18 +157,17 @@ def render_kartu_png(item_anggota, token_nilai, path_foto=None,
     draw = ImageDraw.Draw(kanvas, "RGBA")
 
     # ── 2. Header strip ──────────────────────────────────────
-    HDR_H = 140
+    HDR_H  = _sp(140)
+    LOGO_SZ = _sp(100)
+    LOGO_MG = _sp(60)
+    BW_HDR  = _sp(5)
+
     draw.rectangle([0, 0, W, HDR_H], fill=C_HDR_BG + (235,))
+    draw.line([(0, HDR_H), (W, HDR_H)], fill=C_EMAS + (255,), width=BW_HDR)
 
-    # Garis emas bawah header
-    draw.line([(0, HDR_H), (W, HDR_H)], fill=C_EMAS + (255,), width=5)
-
-    # Logo CBP, KPP (di header tengah atas)
-    LOGO_SZ  = 100
-    LOGO_Y   = (HDR_H - LOGO_SZ) // 2
     logo_cbp = _logo_pil("logo_cbp.png")
     logo_kpp = _logo_pil("logo_kpp.png")
-    LOGO_MG  = 60
+    LOGO_Y   = (HDR_H - LOGO_SZ) // 2
     if logo_cbp:
         lc = logo_cbp.resize((LOGO_SZ, LOGO_SZ), Image.LANCZOS)
         kanvas.paste(lc, (LOGO_MG, LOGO_Y), lc)
@@ -164,43 +175,42 @@ def render_kartu_png(item_anggota, token_nilai, path_foto=None,
         lk = logo_kpp.resize((LOGO_SZ, LOGO_SZ), Image.LANCZOS)
         kanvas.paste(lk, (W - LOGO_MG - LOGO_SZ, LOGO_Y), lk)
 
-    # Teks organisasi di tengah header
-    fn_org = _font(bold=True,  size=68)
-    fn_sub = _font(bold=False, size=36)
-    fn_jdl = _font(bold=True,  size=28)
+    fn_org = _font(bold=True,  size=_sp(68))
+    fn_sub = _font(bold=False, size=_sp(36))
+    fn_jdl = _font(bold=True,  size=_sp(28))
     draw = ImageDraw.Draw(kanvas, "RGBA")
     _tc = lambda f, t, c, y: draw.text((CX, y), t, font=f, fill=c, anchor="mm")
-    _tc(fn_org, "CBP-KPP",       C_PUTIH,  HDR_H // 2 - 22)
-    _tc(fn_sub, "DKAC Sugio",    C_TEKS_H, HDR_H // 2 + 18)
-    _tc(fn_jdl, "KARTU  PESERTA", C_EMAS,  HDR_H // 2 + 50)
+    _tc(fn_org, "CBP-KPP",        C_PUTIH,  HDR_H // 2 - _sp(22))
+    _tc(fn_sub, "DKAC Sugio",     C_TEKS_H, HDR_H // 2 + _sp(18))
+    _tc(fn_jdl, "KARTU  PESERTA", C_EMAS,   HDR_H // 2 + _sp(50))
 
     # ── 3. Foto lingkaran besar ───────────────────────────────
-    FOTO_D   = 460    # diameter lingkaran foto (px)
-    FOTO_Y   = HDR_H + 80   # jarak dari header ke atas lingkaran
+    FOTO_D  = _sp(460)
+    FOTO_Y  = HDR_H + _sp(80)
+    foto_x0 = CX - FOTO_D // 2
+    foto_y0 = FOTO_Y
+    foto_cx = CX
+    foto_cy = FOTO_Y + FOTO_D // 2
 
-    foto_x0  = CX - FOTO_D // 2
-    foto_y0  = FOTO_Y
-    foto_cx  = CX
-    foto_cy  = FOTO_Y + FOTO_D // 2
-
-    # Bayangan lembut di bawah foto
+    # Bayangan
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).ellipse(
-        [foto_x0 - 10, foto_y0 + 10, foto_x0 + FOTO_D + 10, foto_y0 + FOTO_D + 10],
+        [foto_x0 - _sp(10), foto_y0 + _sp(10),
+         foto_x0 + FOTO_D + _sp(10), foto_y0 + FOTO_D + _sp(10)],
         fill=(0, 0, 0, 80))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(20))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(_sp(20)))
     kanvas = Image.alpha_composite(kanvas, shadow)
 
-    # Bingkai emas lingkaran
+    # Bingkai emas
+    BW_FOTO = _sp(10)
     bingkai = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    BW = 10  # tebal bingkai px
     ImageDraw.Draw(bingkai).ellipse(
-        [foto_x0 - BW, foto_y0 - BW, foto_x0 + FOTO_D + BW, foto_y0 + FOTO_D + BW],
+        [foto_x0 - BW_FOTO, foto_y0 - BW_FOTO,
+         foto_x0 + FOTO_D + BW_FOTO, foto_y0 + FOTO_D + BW_FOTO],
         fill=C_EMAS + (255,))
     kanvas = Image.alpha_composite(kanvas, bingkai)
     draw = ImageDraw.Draw(kanvas, "RGBA")
 
-    # Foto peserta (atau placeholder)
     mask_foto = _lingkaran_mask(FOTO_D)
     foto = _buka_pil(path_foto)
     if foto:
@@ -209,96 +219,90 @@ def render_kartu_png(item_anggota, token_nilai, path_foto=None,
     else:
         ph = Image.new("RGB", (FOTO_D, FOTO_D), (200, 210, 200))
         fd = ImageDraw.Draw(ph)
-        fn_ph = _font(bold=True, size=48)
-        fd.text((FOTO_D // 2, FOTO_D // 2 - 10), "Foto", font=fn_ph,
-                fill=(130, 150, 130), anchor="mm")
-        fd.text((FOTO_D // 2, FOTO_D // 2 + 40), "belum tersedia", font=fn_ph,
-                fill=(130, 150, 130), anchor="mm")
+        fn_ph = _font(bold=True, size=_sp(48))
+        fd.text((FOTO_D // 2, FOTO_D // 2 - _sp(10)), "Foto",
+                font=fn_ph, fill=(130, 150, 130), anchor="mm")
+        fd.text((FOTO_D // 2, FOTO_D // 2 + _sp(40)), "belum tersedia",
+                font=fn_ph, fill=(130, 150, 130), anchor="mm")
         kanvas.paste(ph, (foto_x0, foto_y0), mask_foto)
-
     draw = ImageDraw.Draw(kanvas, "RGBA")
 
     # ── 4. Kotak nama ────────────────────────────────────────
-    NAMA_Y   = FOTO_Y + FOTO_D + 50
-    KOTAK_H  = 100
-    KOTAK_MG = 60
-    # Latar semi-transparan putih
-    kotak = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    kd    = ImageDraw.Draw(kotak)
-    kd.rounded_rectangle([KOTAK_MG, NAMA_Y, W - KOTAK_MG, NAMA_Y + KOTAK_H],
-                          radius=12, fill=(255, 255, 255, 210))
-    kanvas = Image.alpha_composite(kanvas, kotak)
-    draw   = ImageDraw.Draw(kanvas, "RGBA")
+    NAMA_Y   = FOTO_Y + FOTO_D + _sp(50)
+    KOTAK_H  = _sp(100)
+    KOTAK_MG = _sp(60)
 
-    # Teks nama — satu baris bila mungkin, kecilkan font bila panjang
-    fn_nama_sz = 56
+    kotak = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(kotak).rounded_rectangle(
+        [KOTAK_MG, NAMA_Y, W - KOTAK_MG, NAMA_Y + KOTAK_H],
+        radius=_sp(12), fill=(255, 255, 255, 210))
+    kanvas = Image.alpha_composite(kanvas, kotak)
+    draw = ImageDraw.Draw(kanvas, "RGBA")
+
+    fn_nama_sz = _sp(56)
     if len(nama_lengkap) > 22:
-        fn_nama_sz = max(36, int(56 * 22 / len(nama_lengkap)))
+        fn_nama_sz = max(_sp(36), int(_sp(56) * 22 / len(nama_lengkap)))
     fn_nama = _font(bold=True, size=fn_nama_sz)
     draw.text((CX, NAMA_Y + KOTAK_H // 2), nama_lengkap,
               font=fn_nama, fill=C_TEKS_D, anchor="mm")
 
-    # Nomor di bawah kotak nama
-    fn_nomor = _font(bold=False, size=36)
-    draw.text((CX, NAMA_Y + KOTAK_H + 36), nomor,
+    fn_nomor = _font(bold=False, size=_sp(36))
+    draw.text((CX, NAMA_Y + KOTAK_H + _sp(36)), nomor,
               font=fn_nomor, fill=C_EMAS, anchor="mm")
 
-    # Jabatan (bila ada)
-    kursor_y = NAMA_Y + KOTAK_H + 80
+    kursor_y = NAMA_Y + KOTAK_H + _sp(80)
     if jabatan:
-        fn_jab = _font(bold=False, size=34)
+        fn_jab = _font(bold=False, size=_sp(34))
         draw.text((CX, kursor_y), jabatan, font=fn_jab, fill=C_TEKS_H, anchor="mm")
-        kursor_y += 52
+        kursor_y += _sp(52)
 
     # ── 5. QR Code ───────────────────────────────────────────
-    QR_Y    = kursor_y + 30
-    QR_SZ   = 360    # px
-    QR_PAD  = 20
+    QR_Y    = kursor_y + _sp(30)
+    QR_SZ   = _sp(360)
+    QR_PAD  = _sp(20)
     QR_FULL = QR_SZ + 2 * QR_PAD
 
-    # Kotak putih bingkai emas
     qr_x0 = CX - QR_FULL // 2
     qr_y0 = QR_Y
     qr_kotak = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(qr_kotak).rounded_rectangle(
         [qr_x0, qr_y0, qr_x0 + QR_FULL, qr_y0 + QR_FULL],
-        radius=10, fill=(255, 255, 255, 240), outline=C_EMAS + (255,), width=8)
+        radius=_sp(10), fill=(255, 255, 255, 240),
+        outline=C_EMAS + (255,), width=_sp(8))
     kanvas = Image.alpha_composite(kanvas, qr_kotak)
-    draw   = ImageDraw.Draw(kanvas, "RGBA")
+    draw = ImageDraw.Draw(kanvas, "RGBA")
 
     qr_img = _buat_qr_pil(token_nilai, QR_SZ)
     kanvas.paste(qr_img, (qr_x0 + QR_PAD, qr_y0 + QR_PAD))
     draw = ImageDraw.Draw(kanvas, "RGBA")
 
-    # Label scan
-    fn_scan = _font(bold=True, size=36)
-    draw.text((CX, qr_y0 + QR_FULL + 36),
+    fn_scan = _font(bold=True, size=_sp(36))
+    draw.text((CX, qr_y0 + QR_FULL + _sp(36)),
               "SCAN UNTUK PRESENSI", font=fn_scan, fill=C_EMAS, anchor="mm")
 
-    # ── 6. Label PESERTA besar ───────────────────────────────
-    PESERTA_Y = qr_y0 + QR_FULL + 100
-    fn_pst = _font(bold=True, size=100)
-    # Shadow teks
-    draw.text((CX + 3, PESERTA_Y + 3), "PESERTA", font=fn_pst,
-              fill=(0, 0, 0, 100), anchor="mm")
-    draw.text((CX, PESERTA_Y), "PESERTA", font=fn_pst,
-              fill=C_PUTIH, anchor="mm")
+    # ── 6. Label PESERTA ─────────────────────────────────────
+    PESERTA_Y = qr_y0 + QR_FULL + _sp(100)
+    fn_pst = _font(bold=True, size=_sp(100))
+    draw.text((CX + _sp(3), PESERTA_Y + _sp(3)), "PESERTA",
+              font=fn_pst, fill=(0, 0, 0, 100), anchor="mm")
+    draw.text((CX, PESERTA_Y), "PESERTA",
+              font=fn_pst, fill=C_PUTIH, anchor="mm")
 
     # ── 7. Footer ────────────────────────────────────────────
-    FTR_H = 110
+    FTR_H = _sp(110)
     ftr_y = H - FTR_H
     draw.rectangle([0, ftr_y, W, H], fill=C_HDR_BG + (240,))
-    draw.line([(0, ftr_y), (W, ftr_y)], fill=C_EMAS + (255,), width=5)
+    draw.line([(0, ftr_y), (W, ftr_y)], fill=C_EMAS + (255,), width=_sp(5))
 
-    fn_ftr = _font(bold=True, size=46)
+    fn_ftr = _font(bold=True, size=_sp(46))
     draw.text((CX, ftr_y + FTR_H // 2),
               "DIKLATAMA VII CBP-KPP DKAC Sugio",
               font=fn_ftr, fill=C_EMAS, anchor="mm")
 
-    # ── Simpan ───────────────────────────────────────────────
+    # ── Simpan (dengan metadata dpi agar viewer tahu skala fisik) ──
     final = kanvas.convert("RGB")
     buf = io.BytesIO()
-    final.save(buf, format="PNG", optimize=True)
+    final.save(buf, format="PNG", dpi=(_DPI, _DPI), optimize=True)
     buf.seek(0)
     return buf
 

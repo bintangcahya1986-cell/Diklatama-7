@@ -6,13 +6,13 @@
 {% block content %}
 <h1 class="h4 mb-4 page-title">Dashboard</h1>
 
-<!-- Kartu statistik ringkas keanggotaan, kegiatan, dan presensi. -->
-<div class="row g-3 mb-4">
+<!-- Kartu statistik: 2 kolom di HP, 4 kolom di desktop -->
+<div class="row g-2 g-md-3 mb-4">
     <div class="col-6 col-lg-3">
-        <div class="card stat-card stat-biru">
-            <div class="card-body d-flex align-items-center gap-3">
-                <div class="stat-icon stat-icon-biru">&#128101;</div>
-                <div>
+        <div class="card stat-card stat-biru h-100">
+            <div class="card-body d-flex align-items-center gap-2">
+                <div class="stat-icon stat-icon-biru flex-shrink-0">&#128101;</div>
+                <div class="overflow-hidden">
                     <div class="stat-label">Total Anggota</div>
                     <div class="stat-value">{{ total_anggota }}</div>
                 </div>
@@ -20,10 +20,10 @@
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card stat-card stat-hijau">
-            <div class="card-body d-flex align-items-center gap-3">
-                <div class="stat-icon stat-icon-hijau">&#128197;</div>
-                <div>
+        <div class="card stat-card stat-hijau h-100">
+            <div class="card-body d-flex align-items-center gap-2">
+                <div class="stat-icon stat-icon-hijau flex-shrink-0">&#128197;</div>
+                <div class="overflow-hidden">
                     <div class="stat-label">Total Kegiatan</div>
                     <div class="stat-value">{{ total_kegiatan }}</div>
                 </div>
@@ -31,10 +31,10 @@
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card stat-card stat-cyan">
-            <div class="card-body d-flex align-items-center gap-3">
-                <div class="stat-icon stat-icon-cyan">&#9989;</div>
-                <div>
+        <div class="card stat-card stat-cyan h-100">
+            <div class="card-body d-flex align-items-center gap-2">
+                <div class="stat-icon stat-icon-cyan flex-shrink-0">&#9989;</div>
+                <div class="overflow-hidden">
                     <div class="stat-label">Total Kehadiran</div>
                     <div class="stat-value">{{ total_kehadiran }}</div>
                 </div>
@@ -42,11 +42,11 @@
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card stat-card stat-merah">
-            <div class="card-body d-flex align-items-center gap-3">
-                <div class="stat-icon stat-icon-merah">&#10060;</div>
-                <div>
-                    <div class="stat-label">Total Ketidakhadiran</div>
+        <div class="card stat-card stat-merah h-100">
+            <div class="card-body d-flex align-items-center gap-2">
+                <div class="stat-icon stat-icon-merah flex-shrink-0">&#10060;</div>
+                <div class="overflow-hidden">
+                    <div class="stat-label">Ketidakhadiran</div>
                     <div class="stat-value">{{ total_ketidakhadiran }}</div>
                 </div>
             </div>
@@ -61,16 +61,16 @@
         <table class="table table-hover table-compact mb-0">
             <thead>
                 <tr>
-                    <th>Waktu</th>
-                    <th>User</th>
-                    <th>Aktivitas</th>
-                    <th>Detail</th>
+                    <th style="min-width:110px">Waktu</th>
+                    <th style="min-width:100px">User</th>
+                    <th style="min-width:100px">Aktivitas</th>
+                    <th style="min-width:140px">Detail</th>
                 </tr>
             </thead>
             <tbody>
                 {% for item in aktivitas_terbaru %}
                 <tr>
-                    <td>{{ item.waktu }}</td>
+                    <td style="white-space:nowrap">{{ item.waktu | wib }}</td>
                     <td>{{ item.nama_lengkap or '-' }}</td>
                     <td>{{ item.aktivitas }}</td>
                     <td>{{ item.detail or '-' }}</td>

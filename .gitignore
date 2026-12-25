@@ -2,9 +2,20 @@
 __pycache__/
 *.pyc
 
+# Virtual environment
+.venv/
+venv/
+
 # Database SQLite dibuat otomatis saat aplikasi berjalan
 sip_cbp.db
 *.sqlite3
+
+# Sertifikat dan private key SSL lokal — JANGAN pernah commit ke repo
+cert.pem
+key.pem
+rootCA.pem
+*.key
+*.crt
 
 # Hasil ekspor dan backup (folder tetap dijaga lewat .gitkeep)
 exports/*
@@ -12,5 +23,12 @@ exports/*
 backups/*
 !backups/.gitkeep
 
+# File upload pengguna (foto peserta, background) — deploy manual
+static/uploads/foto/*
+!static/uploads/foto/.gitkeep
+static/uploads/background/*
+!static/uploads/background/.gitkeep
+
 # Keluaran skrip uji lokal
 uji_*.txt
+*.log

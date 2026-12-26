@@ -1,0 +1,11 @@
+# SIP-CBP KPP - Apache Protection
+
+# Lindungi file database dan konfigurasi
+<FilesMatch "\.(db|sqlite|sqlite3|py|txt|cfg|ini|env|log|pem|key|crt)$">
+    Require all denied
+</FilesMatch>
+
+# Lindungi file tersembunyi
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

@@ -32,3 +32,5 @@ static/uploads/background/*
 # Keluaran skrip uji lokal
 uji_*.txt
 *.log
+
+.venv311/

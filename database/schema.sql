@@ -14,10 +14,11 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 -- Data anggota CBP-KPP DKAC Sugio.
--- nomor_identitas berformat CBP-001, CBP-002, dst; unik dan permanen.
+-- nomor_identitas dapat diisi bebas dan boleh sama antar peserta.
+-- Identitas unik peserta adalah kolom id (INTEGER PRIMARY KEY AUTOINCREMENT).
 CREATE TABLE IF NOT EXISTS anggota (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nomor_identitas TEXT UNIQUE NOT NULL,
+    nomor_identitas TEXT NOT NULL,
     nama_lengkap TEXT NOT NULL,
     jenis_kelamin TEXT CHECK (jenis_kelamin IN ('L', 'P')),
     tempat_lahir TEXT,

@@ -54,17 +54,18 @@
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label" for="nomor_identitas">Nomor Identitas</label>
-                            {% if mode == 'edit' %}
-                            <input class="form-control" type="text" value="{{ nomor_identitas }}" disabled>
-                            <input type="hidden" name="nomor_identitas" value="{{ nomor_identitas }}">
-                            <div class="form-text">Nomor identitas permanen.</div>
-                            {% else %}
                             <input class="form-control" type="text" id="nomor_identitas"
                                    name="nomor_identitas"
-                                   value="{{ data.nomor_identitas or nomor_berikutnya }}"
-                                   placeholder="{{ nomor_berikutnya }}">
-                            <div class="form-text">Biarkan untuk nomor otomatis.</div>
-                            {% endif %}
+                                   value="{{ data.nomor_identitas or (nomor_berikutnya if mode == 'tambah' else '') }}"
+                                   placeholder="{{ nomor_berikutnya if mode == 'tambah' else '' }}"
+                                   required>
+                            <div class="form-text">
+                                {% if mode == 'edit' %}
+                                Nomor dapat diedit. ID internal peserta tidak berubah.
+                                {% else %}
+                                Kosongkan untuk nomor otomatis.
+                                {% endif %}
+                            </div>
                         </div>
                         <div class="col-md-8">
                             <label class="form-label" for="nama_lengkap">Nama Lengkap *</label>

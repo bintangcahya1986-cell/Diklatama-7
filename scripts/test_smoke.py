@@ -125,6 +125,7 @@ def main():
     cek("ubah anggota",
         client.post("/anggota/1/edit", data={
             "nama_lengkap": "Budi Santoso Saya", "jenis_kelamin": "L",
+            "nomor_identitas": "CBP-001",
             "jabatan": "Bendahara", "status_keanggotaan": "aktif",
         }, follow_redirects=False).status_code == 302)
 
@@ -145,6 +146,7 @@ def main():
     cek("upload foto valid",
         client.post("/anggota/1/edit",
                     data={"nama_lengkap": "Budi Santoso Saya",
+                          "nomor_identitas": "CBP-001",
                           "jenis_kelamin": "L", "jabatan": "Bendahara",
                           "status_keanggotaan": "aktif",
                           "foto": (io.BytesIO(png), "foto.png")},
@@ -161,13 +163,15 @@ def main():
     cek("tolak format file tidak valid",
         b"Format file" in client.post(
             "/anggota/1/edit",
-            data={"nama_lengkap": "Budi", "status_keanggotaan": "aktif",
+            data={"nama_lengkap": "Budi", "nomor_identitas": "CBP-001",
+                  "status_keanggotaan": "aktif",
                   "foto": (io.BytesIO(b"bukan gambar"), "file.txt")},
             content_type="multipart/form-data").data)
     cek("tolak file terlalu besar",
         b"besar" in client.post(
             "/anggota/1/edit",
-            data={"nama_lengkap": "Budi", "status_keanggotaan": "aktif",
+            data={"nama_lengkap": "Budi", "nomor_identitas": "CBP-001",
+                  "status_keanggotaan": "aktif",
                   "foto": (io.BytesIO(b"X" * (3 * 1024 * 1024 + 1)), "besar.jpg")},
             content_type="multipart/form-data").data)
     cek("hapus foto",

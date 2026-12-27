@@ -1,10 +1,7 @@
 """Blueprint anggota: manajemen data keanggotaan CBP-KPP DKAC Sugio."""
-import os
-
 from flask import (Blueprint, abort, flash, redirect, render_template,
                    request, session, url_for)
 
-from config import Config
 from models import aktivitas, anggota, presensi
 from utils import foto as foto_util
 from utils.auth import login_required
@@ -34,25 +31,25 @@ def _ambil_data_form():
     return data
 
 
-def _proses_foto(item_lama, nomor_identitas):
-    """Memeriksa file upload foto dan menyimpannya; mengembalikan (path, error).
+def _proses_foto(item_lama, anggota_id):
+    """Memeriksa file upload foto dan menyimpannya berdasarkan anggota_id.
 
-    Bila tidak ada file baru, path diambil dari item_lama (tidak dihapus).
-    Bila ada file baru, file lama dihapus lalu file baru disimpan.
+    Bila tidak ada file baru, pertahankan path foto lama.
+    Bila ada file baru, foto lama peserta ini dihapus dulu (via simpan_foto),
+    lalu file baru disimpan dengan nama berbasis anggota_id.
+    Peserta lain dengan nomor identitas sama tidak terpengaruh sama sekali.
     """
     file_obj = request.files.get("foto")
     if file_obj is None or file_obj.filename == "":
-        # Tidak ada upload baru: pertahankan foto lama.
-        foto_lama = item_lama["foto"] if item_lama else None
+        foto_lama = None
+        if item_lama:
+            keys = item_lama.keys() if hasattr(item_lama, "keys") else []
+            foto_lama = item_lama["foto"] if "foto" in keys else None
         return foto_lama, None
 
-    path, err = foto_util.simpan_foto(file_obj, nomor_identitas)
-    if err:
-        return None, err
-    # Hapus file lama (bila ada) setelah file baru tersimpan.
-    if item_lama and (dict(item_lama).get("foto") if hasattr(item_lama, "keys") else item_lama.get("foto")):
-        foto_util.hapus_foto_lama(nomor_identitas)
-    return path, None
+    # simpan_foto menghapus foto lama peserta ini sebelum menyimpan yang baru
+    path, err = foto_util.simpan_foto(file_obj, anggota_id)
+    return path, err
 
 
 @bp.route("/")
@@ -69,7 +66,11 @@ def list_anggota():
 @bp.route("/tambah", methods=("GET", "POST"))
 @login_required
 def tambah():
-    """Form tambah anggota dengan upload foto opsional."""
+    """Form tambah anggota dengan upload foto opsional.
+
+    Nomor identitas dapat diisi bebas; bila kosong diisi otomatis CBP-NNN.
+    Foto disimpan berbasis anggota.id yang baru dibuat, bukan nomor identitas.
+    """
     data = {}
     error = None
     if request.method == "POST":
@@ -77,29 +78,39 @@ def tambah():
         if not data["nama_lengkap"]:
             error = "Nama lengkap wajib diisi."
         else:
-            # Tentukan nomor identitas terlebih dahulu agar nama file foto bisa
-            # dihitung sebelum menyimpan ke database.
+            # Nomor identitas: pakai isian pengguna atau buat otomatis
             nomor = data["nomor_identitas"] or anggota.get_next_nomor_identitas()
             data["nomor_identitas"] = nomor
 
-            path_foto, err_foto = _proses_foto(None, nomor)
-            if err_foto:
-                error = err_foto
+            # Simpan dulu ke DB untuk mendapatkan anggota.id baru
+            # Foto belum ada di tahap ini — akan diupdate sesudahnya
+            try:
+                anggota.create_anggota(data)
+            except Exception as e:
+                error = "Gagal menyimpan data: {}.".format(str(e))
             else:
-                if path_foto:
-                    data["foto"] = path_foto
-                try:
-                    anggota.create_anggota(data)
-                except Exception:
-                    error = "Nomor identitas sudah dipakai anggota lain."
-                else:
-                    aktivitas.log_aktivitas(
-                        session["user_id"], "tambah_anggota",
-                        "Menambah anggota {}".format(data["nama_lengkap"]),
-                    )
-                    flash("Anggota {} berhasil ditambahkan.".format(
-                        data["nama_lengkap"]), "success")
-                    return redirect(url_for("anggota.list_anggota"))
+                # Ambil id anggota yang baru dibuat
+                item_baru = anggota.get_anggota_by_nomor_identitas_terakhir(
+                    nomor, data["nama_lengkap"])
+                anggota_id_baru = item_baru["id"] if item_baru else None
+
+                # Proses foto menggunakan anggota_id yang sudah ada
+                if anggota_id_baru:
+                    path_foto, err_foto = _proses_foto(None, anggota_id_baru)
+                    if err_foto:
+                        # Data tersimpan, foto gagal — beri tahu tapi jangan rollback
+                        flash("Anggota berhasil ditambahkan, tetapi foto gagal: {}".format(
+                            err_foto), "warning")
+                    elif path_foto:
+                        anggota.update_anggota(anggota_id_baru, {"foto": path_foto})
+
+                aktivitas.log_aktivitas(
+                    session["user_id"], "tambah_anggota",
+                    "Menambah anggota {}".format(data["nama_lengkap"]),
+                )
+                flash("Anggota {} berhasil ditambahkan.".format(data["nama_lengkap"]),
+                      "success")
+                return redirect(url_for("anggota.list_anggota"))
 
     nomor_berikutnya = anggota.get_next_nomor_identitas()
     return render_template("anggota/form.html", mode="tambah", data=data,
@@ -120,7 +131,11 @@ def detail(anggota_id):
 @bp.route("/<int:anggota_id>/edit", methods=("GET", "POST"))
 @login_required
 def edit(anggota_id):
-    """Form ubah data anggota dengan opsi ganti foto."""
+    """Form ubah data anggota.
+
+    Nomor identitas dapat diedit. Foto berbasis anggota_id sehingga
+    perubahan nomor tidak mempengaruhi foto sama sekali.
+    """
     item = anggota.get_anggota_by_id(anggota_id)
     if item is None:
         abort(404)
@@ -129,8 +144,11 @@ def edit(anggota_id):
     if request.method == "POST":
         if not data["nama_lengkap"]:
             error = "Nama lengkap wajib diisi."
+        elif not data["nomor_identitas"]:
+            error = "Nomor identitas tidak boleh kosong."
         else:
-            path_foto, err_foto = _proses_foto(item, item["nomor_identitas"])
+            # Proses foto berbasis anggota_id — tidak peduli nomor identitas
+            path_foto, err_foto = _proses_foto(item, anggota_id)
             if err_foto:
                 error = err_foto
             else:
@@ -138,24 +156,24 @@ def edit(anggota_id):
                 anggota.update_anggota(anggota_id, data)
                 aktivitas.log_aktivitas(
                     session["user_id"], "ubah_anggota",
-                    "Mengubah data anggota {}".format(data["nama_lengkap"]),
+                    "Mengubah data anggota id={} nomor={}".format(
+                        anggota_id, data["nomor_identitas"]),
                 )
                 flash("Data anggota berhasil diperbarui.", "success")
                 return redirect(url_for("anggota.detail", anggota_id=anggota_id))
     return render_template("anggota/form.html", mode="edit", data=data,
-                           error=error, anggota_id=anggota_id,
-                           nomor_identitas=item["nomor_identitas"])
+                           error=error, anggota_id=anggota_id)
 
 
 @bp.route("/<int:anggota_id>/hapus-foto", methods=("POST",))
 @login_required
 def hapus_foto(anggota_id):
-    """Menghapus foto profil seorang anggota tanpa menghapus data anggotanya."""
+    """Menghapus foto profil seorang anggota berdasarkan anggota_id."""
     item = anggota.get_anggota_by_id(anggota_id)
     if item is None:
         abort(404)
     if item["foto"]:
-        foto_util.hapus_foto_lama(item["nomor_identitas"])
+        foto_util.hapus_foto_peserta(anggota_id)
         anggota.update_anggota(anggota_id, {"foto": None})
         flash("Foto profil berhasil dihapus.", "success")
     return redirect(url_for("anggota.edit", anggota_id=anggota_id))
@@ -164,11 +182,12 @@ def hapus_foto(anggota_id):
 @bp.route("/<int:anggota_id>/hapus", methods=("POST",))
 @login_required
 def hapus(anggota_id):
-    """Hapus anggota beserta foto, presensi, dan token QR-nya."""
+    """Hapus anggota beserta foto (berbasis id), presensi, dan token QR."""
     item = anggota.get_anggota_by_id(anggota_id)
     if item is not None:
+        # Hapus foto peserta ini saja — tidak mempengaruhi peserta lain
         if item["foto"]:
-            foto_util.hapus_foto_lama(item["nomor_identitas"])
+            foto_util.hapus_foto_peserta(anggota_id)
         anggota.delete_anggota(anggota_id)
         aktivitas.log_aktivitas(
             session["user_id"], "hapus_anggota",

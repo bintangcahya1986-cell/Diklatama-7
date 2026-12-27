@@ -61,7 +61,109 @@ def _kolom_tabel(conn, nama_tabel):
     return [baris[1] for baris in conn.execute("PRAGMA table_info({})".format(nama_tabel))]
 
 
-def _migrasi_presensi(conn):
+def _anggota_nomor_masih_unique(conn):
+    """True bila kolom nomor_identitas pada tabel anggota masih UNIQUE."""
+    # PRAGMA index_list mengembalikan indeks termasuk yang implicit dari UNIQUE.
+    for idx in conn.execute("PRAGMA index_list(anggota)"):
+        # idx[2] = unique (kolom ke-2, integer 0/1) — akses posisional karena
+        # koneksi ini mungkin belum memakai row_factory.
+        if idx[2]:
+            info = conn.execute(
+                "PRAGMA index_info({})".format(idx[1])).fetchall()
+            kolom_idx = [i[2] for i in info]  # i[2] = nama kolom
+            if kolom_idx == ["nomor_identitas"]:
+                return True
+    # Fallback: baca DDL tabel langsung.
+    row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='anggota'"
+    ).fetchone()
+    if row:
+        ddl = (row[0] or "")
+        for baris in ddl.splitlines():
+            if "nomor_identitas" in baris.lower() and "unique" in baris.lower():
+                return True
+    return False
+
+
+def _migrasi_hapus_unique_nomor_identitas(conn):
+    """Hapus UNIQUE constraint pada nomor_identitas secara aman (idempoten).
+
+    SQLite tidak mendukung ALTER TABLE DROP CONSTRAINT, sehingga satu-satunya
+    cara adalah rebuild tabel. Langkah:
+    1. Periksa apakah UNIQUE masih ada — bila tidak, langsung keluar.
+    2. Nonaktifkan foreign_keys sementara.
+    3. Buat tabel anggota_mig tanpa UNIQUE.
+    4. Salin seluruh data.
+    5. Hapus tabel lama, rename tabel baru.
+    6. Aktifkan kembali foreign_keys dan verifikasi integritas.
+    Migrasi aman dijalankan berulang kali karena langkah 1 mencegah
+    eksekusi bila UNIQUE sudah tidak ada.
+    """
+    if not _anggota_nomor_masih_unique(conn):
+        return   # sudah dimigrasikan sebelumnya
+
+    conn.execute("PRAGMA foreign_keys = OFF")
+
+    # Baca DDL tabel asli untuk mendapatkan seluruh kolom
+    row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='anggota'"
+    ).fetchone()
+    if row is None:
+        conn.execute("PRAGMA foreign_keys = ON")
+        return
+
+    # Buat tabel sementara tanpa UNIQUE pada nomor_identitas
+    conn.execute("""
+        CREATE TABLE anggota_mig (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nomor_identitas TEXT NOT NULL,
+            nama_lengkap TEXT NOT NULL,
+            jenis_kelamin TEXT CHECK (jenis_kelamin IN ('L', 'P')),
+            tempat_lahir TEXT,
+            tanggal_lahir DATE,
+            alamat TEXT,
+            nomor_hp TEXT,
+            jabatan TEXT,
+            asal_ranting TEXT,
+            jenjang_kaderisasi TEXT,
+            tahun_gabung INTEGER,
+            status_keanggotaan TEXT NOT NULL DEFAULT 'aktif'
+                CHECK (status_keanggotaan IN ('aktif', 'nonaktif')),
+            foto TEXT,
+            dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # Kolom yang pasti ada di tabel asli
+    kolom_ada = set(_kolom_tabel(conn, "anggota"))
+    kolom_tujuan = [
+        "id", "nomor_identitas", "nama_lengkap", "jenis_kelamin",
+        "tempat_lahir", "tanggal_lahir", "alamat", "nomor_hp",
+        "jabatan", "asal_ranting", "jenjang_kaderisasi", "tahun_gabung",
+        "status_keanggotaan", "dibuat_pada",
+    ]
+    # foto mungkin belum ada di database sangat lama
+    if "foto" in kolom_ada:
+        kolom_tujuan.append("foto")
+
+    kolom_str = ", ".join(kolom_tujuan)
+    conn.execute(
+        "INSERT INTO anggota_mig ({}) SELECT {} FROM anggota".format(
+            kolom_str, kolom_str)
+    )
+
+    conn.execute("DROP TABLE anggota")
+    conn.execute("ALTER TABLE anggota_mig RENAME TO anggota")
+    conn.execute("PRAGMA foreign_keys = ON")
+
+    # Verifikasi integritas foreign key setelah migrasi
+    hasil = conn.execute("PRAGMA foreign_key_check(anggota)").fetchall()
+    if hasil:
+        raise RuntimeError(
+            "Pelanggaran foreign key setelah migrasi hapus UNIQUE: {}".format(hasil))
+
+
+
     """Memigrasi tabel presensi lama ke struktur per materi tanpa kehilangan data.
 
     Tabel lama membatasi satu baris per (kegiatan, anggota) sehingga satu
@@ -107,6 +209,11 @@ def init_db():
         kolom_anggota = _kolom_tabel(conn, "anggota")
         if "foto" not in kolom_anggota and kolom_anggota:
             conn.execute("ALTER TABLE anggota ADD COLUMN foto TEXT")
+
+        # Migrasi: hapus UNIQUE pada nomor_identitas bila masih ada.
+        # SQLite tidak mendukung DROP CONSTRAINT secara langsung; cara aman
+        # adalah rebuild tabel hanya jika nomor_identitas masih UNIQUE.
+        _migrasi_hapus_unique_nomor_identitas(conn)
 
         # Pastikan kolom presensi baru hadir; migrasi penuh bila tabelnya versi lama.
         kolom = _kolom_tabel(conn, "presensi")
